@@ -1,6 +1,8 @@
 (() => {
   "use strict";
-  const WA = "https://wa.me/573209234629?text=";
+  // CTAs por la web (sin WhatsApp): páginas reales de rogansya.com verificadas con HTTP 200.
+  const WEB_CITA = "https://rogansya.com/medicina-general/";
+  const WEB_NUTRICION = "https://rogansya.com/nutricion/";
   const PLANS = {
     base: { name: "Plan Control de Peso (primer mes)", price: "$990.000" },
     examenes: { name: "Plan Control de Peso + Exámenes Médicos incluidos (primer mes)", price: "$1.090.000" }
@@ -251,9 +253,9 @@
   function updateBuyLinks(a) {
     const p = PLANS[state.plan];
     const formula = a.formula === "tirzepatida" ? "Tirzepatida" : "Semaglutida";
-    const msg = "Hola, completé el test médico de control de peso en Rogans y quiero comprar el " + p.name + " por " + p.price + " COP. Fórmula sugerida por la pre-evaluación: " + formula + ". " + summaryText(a, "Exámenes: " + state.examenes);
     const buy = $("#res-buy");
-    buy.href = WA + encodeURIComponent(msg);
+    buy.dataset.plan = state.plan;
+    buy.dataset.formula = formula;
     buy.textContent = "Comprar el plan · " + p.price;
     root.querySelectorAll("[data-plan-option]").forEach((l) => {
       const on = l.dataset.planOption === state.plan;
@@ -267,7 +269,7 @@
     $("#res-bmi-val").textContent = fmt(a.bmi);
     $("#res-bmi-label").textContent = bmiLabel(a.bmi);
     const badge = $("#res-badge"), title = $("#res-title"), summary = $("#res-summary"), body = $("#res-body");
-    const waCta = $("#res-wa-cta"), secCta = $("#res-secondary-cta");
+    const waCta = $("#res-web-cta"), secCta = $("#res-secondary-cta");
 
     if (!a.critical && a.eligibleBmi) {
       const isTirz = a.formula === "tirzepatida";
@@ -281,11 +283,11 @@
         (a.medsReview ? '<p class="mt-3 text-xs text-muted">Reportaste medicamentos actuales: el médico revisará posibles interacciones antes de confirmar la fórmula.</p>' : "") +
         '<ul class="mt-4 grid gap-2 text-sm text-muted sm:grid-cols-2"><li>✓ Medicamento incluido según validación médica</li><li>✓ Validación médica asincrónica incluida</li><li>✓ Seguimiento médico por WhatsApp</li><li>✓ Sin necesidad de cita en vivo</li></ul>' +
         planSelectorHtml() +
-        '<a id="res-buy" href="#" rel="noopener" class="btn-primary mt-5 w-full" data-cta="resultado-comprar">Comprar el plan</a>' +
-        '<p class="mt-2 text-center text-xs text-muted">La compra se coordina con el equipo de Rogans por WhatsApp con tu plan y el resumen del test precargados.</p>' +
+        '<button type="button" id="res-buy" class="btn-primary mt-5 w-full" data-cta="resultado-comprar" aria-haspopup="dialog">Comprar el plan</button>' +
+        '<p class="mt-2 text-center text-xs text-muted">Compras por la web: confirmas tu plan y tus datos de envío aquí mismo, y un médico valida tu fórmula de forma asincrónica.</p>' +
         '<aside class="mt-6 rounded-2xl border border-line bg-surface p-4 text-sm text-muted" data-secondary-options aria-label="Otras opciones">' +
         '<p class="font-medium text-muted">Otras opciones</p><div class="mt-2 flex flex-col gap-2 sm:flex-row sm:flex-wrap">' +
-        '<a href="' + WA + encodeURIComponent("Hola, completé el test médico de control de peso en Rogans (" + summaryText(a) + ") y prefiero agendar una cita con el médico por $79.000 antes de comprar.") + '" rel="noopener" class="inline-flex min-h-[44px] items-center text-sm font-medium text-muted underline underline-offset-2 hover:text-ink" data-cta="resultado-cita">Agendar cita con el médico ($79.000)</a>' +
+        '<a href="' + WEB_CITA + '" rel="noopener" class="inline-flex min-h-[44px] items-center text-sm font-medium text-muted underline underline-offset-2 hover:text-ink" data-cta="resultado-cita">Agendar cita con el médico ($79.000)</a>' +
         '<a href="https://rogansya.com/examenes-medicos/tirzepatida/" rel="noopener" class="inline-flex min-h-[44px] items-center text-sm font-medium text-muted underline underline-offset-2 hover:text-ink" data-cta="resultado-examenes">Comprar solo los exámenes médicos</a>' +
         "</div></aside>" +
         '<p class="mt-4 flex items-center gap-2 text-xs text-muted"><span class="font-bold text-ink">4,8 ★</span> · 331 reseñas verificadas en Google de pacientes de Rogans IPS · IPS habilitada en Bogotá</p>';
@@ -306,29 +308,112 @@
       title.textContent = "Por tus respuestas no podemos habilitar la compra directa del plan";
       summary.textContent = "Reportaste: " + a.flags.join(", ") + ". Por tu seguridad, semaglutida y tirzepatida no se ofrecen en línea cuando hay una posible contraindicación. Un médico de Rogans debe valorar tu caso en una cita.";
       body.innerHTML = '<div class="mt-5 rounded-2xl bg-primary-50 p-5" data-blocked="bandera-roja"><h3 class="text-base font-bold text-ink">Siguiente paso recomendado</h3><ul class="mt-3 space-y-2 text-sm text-muted"><li>• Cita con el médico por <strong>$79.000 COP</strong> (valor regular $110.000), por telemedicina o presencial en Bogotá, para revisar tu historia clínica y alternativas seguras.</li><li>• Acompañamiento de Nutrición Rogans si buscas apoyo en hábitos y alimentación.</li></ul></div>';
-      waCta.href = WA + encodeURIComponent("Hola, completé el test médico de control de peso en Rogans (" + summaryText(a, "antecedentes de seguridad clínica") + ") y quiero agendar una cita con el médico por $79.000.");
-      waCta.textContent = "Agendar cita con el médico · $79.000";
-      secCta.href = "https://rogansya.com/nutricion/";
+      waCta.href = WEB_CITA;
+      waCta.textContent = "Agendar cita con el médico por la web · $79.000";
+      secCta.href = WEB_NUTRICION;
       secCta.textContent = "Conocer Nutrición en Rogans";
     } else if (a.review) {
       badge.textContent = "Revisión médica necesaria";
       title.textContent = "Tu caso requiere valoración médica antes de definir un plan con medicamento";
       summary.textContent = "Con un IMC de " + fmt(a.bmi) + " sin condiciones asociadas reportadas, el criterio habitual para semaglutida o tirzepatida no se cumple de forma clara. Por eso no habilitamos la compra directa: un médico revisará tu composición corporal, exámenes e historia clínica.";
       body.innerHTML = '<div class="mt-5 rounded-2xl bg-primary-50 p-5" data-blocked="revision"><h3 class="text-base font-bold text-ink">Opciones para ti</h3><ul class="mt-3 space-y-2 text-sm text-muted"><li>• Cita con el médico por <strong>$79.000 COP</strong>, por telemedicina o presencial en Bogotá.</li><li>• Plan de Nutrición Rogans con médica general, nutricionista y psicóloga.</li></ul></div>';
-      waCta.href = WA + encodeURIComponent("Hola, completé el test médico de control de peso en Rogans (" + summaryText(a) + ") y quiero agendar una cita con el médico por $79.000.");
-      waCta.textContent = "Agendar cita con el médico · $79.000";
-      secCta.href = "https://rogansya.com/nutricion/";
+      waCta.href = WEB_CITA;
+      waCta.textContent = "Agendar cita con el médico por la web · $79.000";
+      secCta.href = WEB_NUTRICION;
       secCta.textContent = "Conocer Nutrición en Rogans";
     } else {
       badge.textContent = "Orientación nutricional y metabólica";
       title.textContent = "Para tu IMC actual no recomendamos iniciar con semaglutida o tirzepatida";
       summary.textContent = "Con un IMC de " + fmt(a.bmi) + ", los medicamentos para pérdida de peso generalmente no están indicados. Por seguridad no habilitamos la compra del plan; te recomendamos acompañamiento nutricional y, si lo necesitas, una consulta médica.";
       body.innerHTML = '<div class="mt-5 rounded-2xl bg-primary-50 p-5" data-blocked="imc-bajo"><h3 class="text-base font-bold text-ink">Alternativas recomendadas en Rogans</h3><ul class="mt-3 space-y-2 text-sm text-muted"><li>• Plan de Nutrición Rogans: médica general, nutricionista y psicóloga, en telemedicina o sede Bogotá.</li><li>• Cita con el médico por <strong>$79.000 COP</strong> para evaluar tu metabolismo si lo necesitas.</li></ul></div>';
-      waCta.href = WA + encodeURIComponent("Hola, completé el test médico de control de peso en Rogans (" + summaryText(a) + ") y me gustaría conocer el programa de Nutrición.");
-      waCta.textContent = "Consultar Nutrición por WhatsApp";
-      secCta.href = WA + encodeURIComponent("Hola, completé el test médico de control de peso en Rogans (" + summaryText(a) + ") y quiero agendar una cita con el médico por $79.000.");
-      secCta.textContent = "Agendar cita con el médico · $79.000";
+      waCta.href = WEB_NUTRICION;
+      waCta.textContent = "Agendar valoración de Nutrición por la web";
+      secCta.href = WEB_CITA;
+      secCta.textContent = "Agendar cita con el médico por la web · $79.000";
     }
+  }
+
+
+  // ---------- Checkout web del plan (prototipo, sin cobro ni envío de datos) ----------
+  const modal = document.getElementById("checkout-modal");
+  if (modal) {
+    const form = modal.querySelector("#ck-form"), done = modal.querySelector("#ck-done");
+    const ckErr = modal.querySelector("#ck-error");
+    let lastFocus = null;
+    let formulaActual = "Semaglutida";
+    const planName = (id) => id === "examenes" ? "Plan Control de Peso + Exámenes Médicos incluidos" : "Plan Control de Peso";
+
+    function syncPlan() {
+      modal.querySelectorAll('input[name="ck-plan"]').forEach((r) => { r.checked = r.value === state.plan; });
+      modal.querySelectorAll("[data-ck-plan-option]").forEach((l) => {
+        const on = l.dataset.ckPlanOption === state.plan;
+        l.classList.toggle("border-primary-600", on);
+        l.classList.toggle("bg-primary-50", on);
+      });
+      modal.querySelector("#ck-submit").textContent = "Confirmar solicitud de compra · " + PLANS[state.plan].price;
+    }
+
+    function openCheckout(trigger) {
+      lastFocus = trigger || document.activeElement;
+      formulaActual = analysis().formula === "tirzepatida" ? "Tirzepatida" : "Semaglutida";
+      modal.querySelector("#ck-formula").textContent = formulaActual;
+      if (!modal.querySelector("#ck-nombre").value) modal.querySelector("#ck-nombre").value = state.nombre;
+      if (!modal.querySelector("#ck-telefono").value) modal.querySelector("#ck-telefono").value = state.whatsapp;
+      if (!modal.querySelector("#ck-ciudad").value) modal.querySelector("#ck-ciudad").value = state.ciudad;
+      form.classList.remove("step-hidden");
+      done.classList.add("step-hidden");
+      ckErr.classList.add("step-hidden");
+      syncPlan();
+      modal.classList.remove("step-hidden");
+      document.body.style.overflow = "hidden";
+      modal.querySelector("#ck-title").setAttribute("tabindex", "-1");
+      modal.querySelector("#ck-title").focus({ preventScroll: true });
+    }
+
+    function closeCheckout() {
+      modal.classList.add("step-hidden");
+      document.body.style.overflow = "";
+      if (lastFocus && lastFocus.focus) lastFocus.focus({ preventScroll: true });
+    }
+
+    root.addEventListener("click", (e) => {
+      const b = e.target.closest("#res-buy");
+      if (b) { e.preventDefault(); openCheckout(b); }
+    });
+    modal.querySelectorAll("[data-ck-close]").forEach((el) => el.addEventListener("click", closeCheckout));
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !modal.classList.contains("step-hidden")) closeCheckout(); });
+    modal.querySelectorAll('input[name="ck-plan"]').forEach((r) => r.addEventListener("change", () => {
+      state.plan = r.value;
+      syncPlan();
+      updateBuyLinks(analysis());
+      const radio = root.querySelector('input[name="plan"][value="' + state.plan + '"]');
+      if (radio) radio.checked = true;
+    }));
+
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const v = (id) => modal.querySelector(id).value.trim();
+      const nombre = v("#ck-nombre"), correo = v("#ck-correo"), tel = v("#ck-telefono"), ciudad = v("#ck-ciudad"), dir = v("#ck-direccion");
+      let msg = "";
+      if (nombre.length < 2) msg = "Escribe tu nombre y apellidos.";
+      else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(correo)) msg = "Escribe un correo electrónico válido.";
+      else if (tel.replace(/\D/g, "").length < 7) msg = "Escribe un teléfono válido.";
+      else if (ciudad.length < 2) msg = "Escribe tu ciudad.";
+      else if (dir.length < 4) msg = "Escribe tu dirección de envío.";
+      else if (!modal.querySelector("#ck-datos").checked) msg = "Autoriza el tratamiento de tus datos para continuar.";
+      if (msg) { ckErr.textContent = msg; ckErr.classList.remove("step-hidden"); return; }
+      ckErr.classList.add("step-hidden");
+      const ref = "RCP-" + String(Date.now()).slice(-6);
+      modal.querySelector("#ck-ref").textContent = ref;
+      modal.querySelector("#ck-done-plan").textContent = planName(state.plan);
+      modal.querySelector("#ck-done-price").textContent = PLANS[state.plan].price + " COP · primer mes";
+      modal.querySelector("#ck-done-formula").textContent = formulaActual;
+      modal.querySelector("#ck-done-envio").textContent = dir + ", " + ciudad;
+      form.classList.add("step-hidden");
+      done.classList.remove("step-hidden");
+      done.focus({ preventScroll: true });
+      modal.querySelector(".ck-scroll").scrollTop = 0;
+    });
   }
 
   render();

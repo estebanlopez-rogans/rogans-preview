@@ -234,7 +234,7 @@
         <div id="res-body"></div>
 
         <div class="mt-6 flex flex-col gap-3 sm:flex-row">
-          <a id="res-wa-cta" href="https://wa.me/573209234629?text=Hola%2C%20complet%C3%A9%20el%20test%20m%C3%A9dico%20de%20control%20de%20peso%20en%20Rogans" rel="noopener" class="btn-primary flex-1" data-cta="eval-whatsapp">Agendar cita con el médico</a>
+          <a id="res-web-cta" href="https://rogansya.com/medicina-general/" rel="noopener" class="btn-primary flex-1" data-cta="eval-cita-web">Agendar cita con el médico</a>
           <a id="res-secondary-cta" href="../" rel="noopener" class="btn-ghost">Ver más información</a>
         </div>
 
@@ -255,6 +255,84 @@
     </section>
   </main>
 
+
+  <!-- Checkout web del plan (prototipo): preparado para conectar al checkout de WooCommerce cuando existan los SKUs -->
+  <div id="checkout-modal" class="step-hidden ck-modal" role="dialog" aria-modal="true" aria-labelledby="ck-title" data-web-checkout>
+    <div class="ck-backdrop" data-ck-close></div>
+    <div class="ck-panel">
+      <div class="flex items-center justify-between gap-3 border-b border-line px-5 py-3">
+        <div>
+          <p class="text-xs font-semibold uppercase tracking-wide text-primary-700">Compra por la web · Rogans</p>
+          <h2 id="ck-title" class="text-lg font-bold text-ink">Finaliza la compra de tu plan</h2>
+        </div>
+        <button type="button" class="ck-close" data-ck-close aria-label="Cerrar checkout">×</button>
+      </div>
+      <div class="ck-scroll px-5 py-4">
+        <form id="ck-form" novalidate data-ck-step="datos">
+          <fieldset class="rounded-2xl border border-line bg-surface p-4">
+            <legend class="px-1 text-sm font-semibold text-ink">Tu plan</legend>
+            <div class="grid gap-2">
+              <label class="opt-choice !min-h-[44px] !bg-white" data-ck-plan-option="base"><input type="radio" name="ck-plan" value="base" class="mt-1 h-5 w-5 accent-[#00a49b]"><span class="flex-1 text-sm"><span class="block font-semibold text-ink">Plan Control de Peso</span><span class="block font-bold text-ink">$990.000 <span class="text-xs font-medium text-muted">COP · primer mes</span></span></span></label>
+              <label class="opt-choice !min-h-[44px] !bg-white" data-ck-plan-option="examenes"><input type="radio" name="ck-plan" value="examenes" class="mt-1 h-5 w-5 accent-[#00a49b]"><span class="flex-1 text-sm"><span class="block font-semibold text-ink">Plan Control de Peso + Exámenes Médicos incluidos</span><span class="block font-bold text-ink">$1.090.000 <span class="text-xs font-medium text-muted">COP · primer mes</span></span></span></label>
+            </div>
+            <p class="mt-3 text-sm text-muted">Fórmula sugerida por la pre-evaluación: <strong id="ck-formula" class="text-ink">Semaglutida</strong>. Un médico de Rogans la valida de forma asincrónica y puede ajustar el medicamento o la dosis antes del despacho.</p>
+          </fieldset>
+
+          <fieldset class="mt-4 grid gap-3">
+            <legend class="text-sm font-semibold text-ink">Tus datos para la compra y el envío</legend>
+            <div>
+              <label for="ck-nombre" class="block text-sm font-medium text-ink">Nombre y apellidos</label>
+              <input id="ck-nombre" name="nombre" type="text" autocomplete="name" class="field mt-1 min-h-[48px]">
+            </div>
+            <div>
+              <label for="ck-correo" class="block text-sm font-medium text-ink">Correo electrónico</label>
+              <input id="ck-correo" name="correo" type="email" autocomplete="email" inputmode="email" class="field mt-1 min-h-[48px]">
+            </div>
+            <div>
+              <label for="ck-telefono" class="block text-sm font-medium text-ink">Teléfono</label>
+              <input id="ck-telefono" name="telefono" type="tel" autocomplete="tel" inputmode="tel" class="field mt-1 min-h-[48px]">
+            </div>
+            <div class="grid gap-3 sm:grid-cols-2">
+              <div>
+                <label for="ck-ciudad" class="block text-sm font-medium text-ink">Ciudad</label>
+                <input id="ck-ciudad" name="ciudad" type="text" autocomplete="address-level2" class="field mt-1 min-h-[48px]">
+              </div>
+              <div>
+                <label for="ck-direccion" class="block text-sm font-medium text-ink">Dirección de envío</label>
+                <input id="ck-direccion" name="direccion" type="text" autocomplete="street-address" class="field mt-1 min-h-[48px]">
+              </div>
+            </div>
+            <label class="flex min-h-[44px] items-start gap-3 text-xs text-muted">
+              <input id="ck-datos" type="checkbox" class="mt-1 h-5 w-5 accent-[#00a49b]">
+              <span>Autorizo a Rogans el tratamiento de mis datos personales y de salud para la compra, la validación médica y el envío, según la <a class="underline" href="https://rogansya.com/politica-privacidad/" target="_blank" rel="noopener">política de privacidad</a> (Ley 1581 de 2012).</span>
+            </label>
+          </fieldset>
+          <p id="ck-error" role="alert" class="step-hidden mt-3 text-sm font-medium text-red-600"></p>
+          <button type="submit" id="ck-submit" class="btn-primary mt-4 w-full">Confirmar solicitud de compra · $990.000</button>
+          <p class="mt-2 text-center text-xs text-muted">🔒 Vista previa: no se realiza ningún cobro ni se envían datos. El pago en línea se conectará al checkout de WooCommerce de rogansya.com.</p>
+        </form>
+
+        <div id="ck-done" class="step-hidden" data-ck-step="confirmacion" tabindex="-1">
+          <div class="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-primary-100 text-3xl text-primary-800" aria-hidden="true">✓</div>
+          <h3 class="mt-3 text-center text-xl font-bold text-ink">Solicitud de compra web registrada</h3>
+          <p class="mt-1 text-center text-sm text-muted">Número de solicitud <strong id="ck-ref" class="text-ink"></strong></p>
+          <dl class="mt-4 space-y-2 rounded-2xl border border-line bg-surface p-4 text-sm">
+            <div class="flex justify-between gap-3"><dt class="text-muted">Plan</dt><dd id="ck-done-plan" class="text-right font-semibold text-ink"></dd></div>
+            <div class="flex justify-between gap-3"><dt class="text-muted">Valor</dt><dd id="ck-done-price" class="text-right font-semibold text-ink"></dd></div>
+            <div class="flex justify-between gap-3"><dt class="text-muted">Fórmula sugerida</dt><dd id="ck-done-formula" class="text-right font-semibold text-ink"></dd></div>
+            <div class="flex justify-between gap-3"><dt class="text-muted">Envío a</dt><dd id="ck-done-envio" class="text-right font-semibold text-ink"></dd></div>
+          </dl>
+          <ol class="mt-4 space-y-2 text-sm text-muted">
+            <li><strong class="text-ink">1.</strong> Un médico de Rogans revisa tus respuestas del test médico y valida o ajusta la fórmula de forma asincrónica, sin cita en vivo.</li>
+            <li><strong class="text-ink">2.</strong> Si el médico tiene preguntas, te contacta por los datos que dejaste.</li>
+            <li><strong class="text-ink">3.</strong> Con la fórmula confirmada, se prepara y despacha tu tratamiento.</li>
+          </ol>
+          <p class="mt-3 rounded-xl bg-primary-50 p-3 text-xs text-muted">Vista previa: esta solicitud no se envió a ningún sistema y no se cobró nada.</p>
+          <button type="button" class="btn-primary mt-4 w-full" data-ck-close>Volver al resultado</button>
+        </div>
+      </div>
+    </div>
+  </div>
   <footer class="border-t border-line bg-white py-5 text-center text-xs text-muted">
     <div class="mx-auto max-w-3xl px-4">
       Rogans S.A.S. · IPS habilitada en Bogotá · WhatsApp <a class="font-semibold text-primary-700 underline" href="https://wa.me/573209234629?text=Hola%2C%20necesito%20ayuda%20con%20el%20test%20m%C3%A9dico%20de%20control%20de%20peso">+57 320 923 4629</a>

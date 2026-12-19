@@ -116,3 +116,60 @@
 .step-hidden {
   display: none !important;
 }
+
+/* Checkout web del plan (modal) */
+.ck-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+.ck-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(41, 39, 40, 0.7);
+}
+.ck-panel {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 32rem;
+  max-height: 94vh;
+  max-height: 94dvh;
+  overflow: hidden;
+  background: #ffffff;
+  border-radius: 1.5rem 1.5rem 0 0;
+  box-shadow: 0 25px 50px -12px rgba(41, 39, 40, 0.45);
+}
+.ck-scroll {
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+.ck-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 44px;
+  height: 44px;
+  border-radius: 9999px;
+  font-size: 1.5rem;
+  line-height: 1;
+  color: var(--color-muted, #5f5c5d);
+  cursor: pointer;
+}
+.ck-close:hover {
+  background: var(--color-surface, #f6f5f5);
+}
+@media (min-width: 640px) {
+  .ck-modal {
+    align-items: center;
+    padding: 1rem;
+  }
+  .ck-panel {
+    border-radius: 1.5rem;
+  }
+}
