@@ -57,7 +57,6 @@ Ver el informe de la entrega. En corto: landing completa antes del cuestionario,
 - Registro médico (RETHUS) de cada profesional mostrado y su autorización para aparecer en el embudo. rogansya.com publica nombre, cargo y foto, no el registro de cada uno
 
 **Legal**
-- Cobertura del reembolso cuando el médico no formula o no aprueba el tratamiento (hoy solo se publica el 100 % ante un ajuste de precio no aceptado), plazos y mecanismo
 - Garantía de resultados para el plan de cápsulas: NO existe en rogansya.com (“Resultados Reales” aplica solo a implante y mesoterapia). La propuesta de 180 días de v2 se retiró del prototipo
 - Texto de consentimiento propio del checkout nuevo: el de datos parte de la política de privacidad real, pero el flujo de pago como reserva y el contacto si no terminas la compra requieren aprobación
 - Consentimiento de teleconsulta asíncrona / consentimiento informado: no existe en rogansya.com
@@ -67,11 +66,7 @@ Ver el informe de la entrega. En corto: landing completa antes del cuestionario,
 - Reuso en el embudo de las imágenes de pacientes publicadas en rogansya.com/testimonios y de las fotos del equipo médico; lineamientos para publicidad de antes y después
 
 **Comercial**
-- Si la valoración médica asincrónica va incluida en el precio del tratamiento sin costo adicional: confirmar
-- «Envío discreto»: rogansya.com no publica que el empaque sea discreto (solo dice que las consultas se manejan con discreción). Confirmar antes de prometerlo
 - Precio de la suscripción mensual: no existe en rogansya.com (hoy se vende por tratamiento de 3 o 6 meses)
-- Costo de envío exacto por ciudad: el sitio solo publica “desde $10.000” y entrega estimada de 1 a 3 días
-- Los planes del embudo (3 meses) no coinciden con los kits publicados en rogansya.com/alopecia-rogans/ (Kit en Casa 3 meses $520.000 y 6 meses $710.000; Kit Capilar Básico $190.000). Decidir cuál precio se publica
 - Campos del lead que se enviarían a Odoo (hoy simulados): confirmar con Integraciones y Datos
 - Kit Advanced (6 meses $2.800.000) y Shampoo Renew figuran sin stock en la tienda (11-dic-2026); se quitaron del prototipo
 - Cifra de pacientes atendidos: el sitio muestra +17.000, +40.000 y +82.000 en páginas distintas; por eso no se publica ninguna
