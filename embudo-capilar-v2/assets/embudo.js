@@ -362,7 +362,7 @@
     var priceBlock;
     if (sub) {
       priceBlock = '<div class="text-right" data-price-sub><p class="text-3xl font-bold text-primary-950">' + fmt(sm) + (basico ? "" : '<span class="text-base font-semibold">/mes</span>') + '</p>' +
-        '<p class="text-xs text-muted"><span class="line-through">' + (basico ? fmt(k.price) : fmt(k.monthly) + "/mes") + '</span> · Suscripción −10 %</p>' +
+        '<p class="text-xs text-muted"><span class="line-through">' + (basico ? fmt(k.price) : fmt(k.monthly) + "/mes") + '</span></p><p class="whitespace-nowrap text-xs text-muted">Suscripción −10 %</p>' +
         (basico ? '<p class="text-xs text-muted">Ahorras ' + fmt(subSaving(k)) + "</p>" : '<p class="text-xs text-muted">' + fmt(subTotal(k)) + " por " + k.months + " meses · ahorras " + fmt(subSaving(k)) + "</p>") + "</div>";
     } else {
       priceBlock = basico
