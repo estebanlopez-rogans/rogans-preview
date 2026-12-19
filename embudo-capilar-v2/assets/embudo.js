@@ -357,7 +357,7 @@
     var toggle = (main && !basico) ? '<div class="mt-4 grid grid-cols-2 gap-2" role="group" aria-label="Elige la duración" data-duration-toggle>' + [6, 3].map(function (mm) {
         var kk = kitOf(id, mm), on = m === mm;
         return '<button type="button" class="rounded-2xl border-2 p-3 text-left ' + (on ? "border-primary-600 bg-primary-50" : "border-slate-200 bg-white") + '" data-rec-months="' + mm + '" aria-pressed="' + on + '">' +
-          '<span class="flex items-center justify-between gap-1"><span class="text-sm font-semibold">' + mm + ' meses</span>' + (mm === 6 ? '<span class="rounded-full bg-primary-500 px-2 py-0.5 text-[10px] font-bold text-ink">Mejor valor</span>' : "") + "</span>" +
+          '<span class="flex items-center justify-between gap-1"><span class="text-sm font-semibold">' + mm + ' meses</span>' + (mm === 6 ? '<span class="shrink-0 whitespace-nowrap rounded-full bg-primary-500 px-2 py-0.5 text-[10px] font-bold text-ink">Mejor valor</span>' : "") + "</span>" +
           '<span class="mt-1 block text-base font-bold text-primary-950">' + fmt(kk.monthly) + '<span class="text-xs font-normal text-slate-500">/mes</span></span>' +
           '<span class="block text-xs text-slate-500">Total ' + fmt(kk.price) + "</span></button>";
       }).join("") + "</div>" : "";
