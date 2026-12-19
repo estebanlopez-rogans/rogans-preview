@@ -1,389 +1,335 @@
 (() => {
   "use strict";
+  const WA = "https://wa.me/573209234629?text=";
+  const PLANS = {
+    base: { name: "Plan Control de Peso (primer mes)", price: "$990.000" },
+    examenes: { name: "Plan Control de Peso + Exámenes Médicos incluidos (primer mes)", price: "$1.090.000" }
+  };
 
-  const WA_BASE = "https://wa.me/573209234629?text=";
-
-  function calcBmi(weightKg, heightCm) {
-    const h = Number(heightCm) / 100;
-    const w = Number(weightKg);
+  function calcBmi(w, h) {
+    h = Number(h) / 100; w = Number(w);
     if (!h || !w || h < 1.2 || h > 2.3 || w < 35 || w > 250) return null;
     return Math.round((w / (h * h)) * 10) / 10;
   }
+  function bmiLabel(b) {
+    if (b < 18.5) return "Bajo peso (IMC menor a 18,5)";
+    if (b < 25) return "Rango normopeso (IMC 18,5 – 24,9)";
+    if (b < 27) return "Sobrepeso inicial (IMC 25,0 – 26,9)";
+    if (b < 30) return "Sobrepeso clínico (IMC 27,0 – 29,9)";
+    return "Obesidad (IMC igual o mayor a 30)";
+  }
+  function markerPct(b) { return ((Math.max(16, Math.min(42, b)) - 16) / 26) * 100; }
+  const fmt = (b) => b.toFixed(1).replace(".", ",");
 
-  function bmiCategory(bmi) {
-    if (bmi < 18.5) {
-      return {
-        label: "Bajo peso (IMC menor a 18,5)",
-        tone: "muted",
-        note: "Un tratamiento farmacológico para pérdida de peso no está indicado en este rango. Podemos orientarte en nutrición clínica."
-      };
-    }
-    if (bmi < 25) {
-      return {
-        label: "Rango normopeso (IMC 18,5 – 24,9)",
-        tone: "muted",
-        note: "En este rango el criterio habitual no incluye medicación GLP-1. Si buscas recomposición corporal o salud metabólica, nuestro equipo de nutrición te puede orientar."
-      };
-    }
-    if (bmi < 27) {
-      return {
-        label: "Sobrepeso inicial (IMC 25,0 – 26,9)",
-        tone: "muted",
-        note: "El manejo suele empezar con nutrición personalizada, hábitos y valoración médica general; el médico define si requieres estudios metabólicos."
-      };
-    }
-    if (bmi < 30) {
-      return {
-        label: "Sobrepeso clínico (IMC 27,0 – 29,9)",
-        tone: "eligible",
-        note: "Podrías ser candidato a valoración médica para terapias GLP-1 (semaglutida o tirzepatida) si existen factores metabólicos asociados, siempre bajo criterio médico."
-      };
-    }
-    return {
-      label: "Obesidad (IMC igual o mayor a 30)",
-      tone: "eligible",
-      note: "Tu IMC cumple el umbral orientativo habitual para valoración médica de manejo integral de peso, incluyendo evaluación de terapias GLP-1 según tu historia clínica y exámenes."
+  const calc = document.querySelector("[data-bmi-calculator]");
+  if (calc) {
+    const hr = calc.querySelector("#calc-height-range"), wr = calc.querySelector("#calc-weight-range");
+    const upd = () => {
+      const h = Number(hr.value), w = Number(wr.value);
+      calc.querySelector("#calc-height-val").textContent = h + " cm";
+      calc.querySelector("#calc-weight-val").textContent = w + " kg";
+      const b = calcBmi(w, h); if (b === null) return;
+      calc.querySelector("#calc-bmi-value").textContent = fmt(b);
+      calc.querySelector("#calc-bmi-category").textContent = bmiLabel(b);
+      calc.querySelector("#calc-bmi-note").textContent = b >= 30
+        ? "Tu IMC cumple el umbral orientativo habitual para el test médico del programa. El médico confirma la elegibilidad."
+        : b >= 27
+        ? "Con IMC entre 27 y 29,9 el médico evalúa si hay condiciones asociadas que justifiquen semaglutida o tirzepatida."
+        : "Con este IMC normalmente no se indican medicamentos para pérdida de peso; el médico o nutrición pueden orientarte.";
+      calc.querySelector("#calc-bmi-marker").style.left = markerPct(b).toFixed(1) + "%";
+      const cta = calc.querySelector("#calc-cta-link");
+      if (cta) cta.href = "evaluacion/?estatura=" + h + "&peso=" + w;
     };
+    hr.addEventListener("input", upd); wr.addEventListener("input", upd); upd();
   }
 
-  function bmiMarkerPercent(bmi) {
-    const clamped = Math.max(16, Math.min(42, bmi));
-    return ((clamped - 16) / (42 - 16)) * 100;
-  }
+  const root = document.querySelector("[data-peso-eval]");
+  if (!root) return;
 
-  // --- 1) Calculadora interactiva de IMC en la landing ---
-  const calcRoot = document.querySelector("[data-bmi-calculator]");
-  if (calcRoot) {
-    const hRange = calcRoot.querySelector("#calc-height-range");
-    const wRange = calcRoot.querySelector("#calc-weight-range");
-    const hVal = calcRoot.querySelector("#calc-height-val");
-    const wVal = calcRoot.querySelector("#calc-weight-val");
-    const bmiOut = calcRoot.querySelector("#calc-bmi-value");
-    const catOut = calcRoot.querySelector("#calc-bmi-category");
-    const noteOut = calcRoot.querySelector("#calc-bmi-note");
-    const marker = calcRoot.querySelector("#calc-bmi-marker");
-    const ctaLink = calcRoot.querySelector("#calc-cta-link");
-
-    function updateLandingBmi() {
-      const h = Number(hRange.value);
-      const w = Number(wRange.value);
-      hVal.textContent = h + " cm";
-      wVal.textContent = w + " kg";
-      const bmi = calcBmi(w, h);
-      if (bmi === null) return;
-      const info = bmiCategory(bmi);
-      bmiOut.textContent = bmi.toFixed(1).replace(".", ",");
-      catOut.textContent = info.label;
-      noteOut.textContent = info.note;
-      marker.style.left = bmiMarkerPercent(bmi).toFixed(1) + "%";
-      if (ctaLink) {
-        ctaLink.href = "evaluacion/?estatura=" + encodeURIComponent(h) + "&peso=" + encodeURIComponent(w);
-      }
-    }
-
-    hRange.addEventListener("input", updateLandingBmi);
-    wRange.addEventListener("input", updateLandingBmi);
-    updateLandingBmi();
-  }
-
-  // --- 2) Embudo interactivo de elegibilidad (/evaluacion/) ---
-  const evalRoot = document.querySelector("[data-peso-eval]");
-  if (!evalRoot) return;
-
-  const params = new URLSearchParams(window.location.search);
-  const initH = Math.min(210, Math.max(140, Number(params.get("estatura")) || 170));
-  const initW = Math.min(180, Math.max(45, Number(params.get("peso")) || 88));
-
+  const params = new URLSearchParams(location.search);
   const state = {
-    step: 1,
-    totalSteps: 7,
     objetivo: "",
-    estatura: initH,
-    peso: initW,
-    intentos: "",
-    condiciones: [],
-    seguridad: [],
+    estatura: Math.min(210, Math.max(140, Number(params.get("estatura")) || 170)),
+    peso: Math.min(180, Math.max(45, Number(params.get("peso")) || 88)),
+    edad: "", sexo: "", embarazo: "",
+    glp1: "", tolerancia: "",
+    condiciones: [], seguridad: [],
+    medicamentos: [], alergias: "",
     examenes: "",
-    modalidad: ""
+    nombre: "", whatsapp: "", ciudad: "",
+    plan: params.get("plan") === "examenes" ? "examenes" : "base"
   };
 
-  const progressFill = evalRoot.querySelector("#eval-progress-fill");
-  const stepLabel = evalRoot.querySelector("#eval-step-label");
-  const btnPrev = evalRoot.querySelector("#eval-prev");
-  const btnNext = evalRoot.querySelector("#eval-next");
-  const errorBox = evalRoot.querySelector("#eval-error");
-  const navBar = evalRoot.querySelector("#eval-nav");
-  const resultPanel = evalRoot.querySelector("#eval-result");
-  const steps = Array.from(evalRoot.querySelectorAll("[data-step]"));
+  const STEPS = [
+    { id: "objetivo", type: "single", key: "objetivo" },
+    { id: "medidas", type: "medidas" },
+    { id: "edad", type: "single", key: "edad" },
+    { id: "sexo", type: "sexo" },
+    { id: "glp1", type: "glp1" },
+    { id: "condiciones", type: "multi", key: "condiciones" },
+    { id: "seguridad", type: "multi", key: "seguridad" },
+    { id: "medicamentos", type: "medicamentos" },
+    { id: "examenes", type: "single", key: "examenes" },
+    { id: "contacto", type: "contacto" }
+  ];
+  let idx = 0;
+  let finished = false;
 
-  // Sync step 2 inputs
-  const eHeight = evalRoot.querySelector("#eval-height");
-  const eWeight = evalRoot.querySelector("#eval-weight");
-  const eBmiOut = evalRoot.querySelector("#eval-bmi-live");
-  const eBmiCat = evalRoot.querySelector("#eval-bmi-cat");
-  const eBmiMarker = evalRoot.querySelector("#eval-bmi-marker");
+  const $ = (s) => root.querySelector(s);
+  const fill = $("#eval-progress-fill"), label = $("#eval-step-label");
+  const prev = $("#eval-prev"), next = $("#eval-next"), err = $("#eval-error"), nav = $("#eval-nav");
+  const result = $("#eval-result");
+  const sections = Array.from(root.querySelectorAll("[data-step]"));
 
-  if (eHeight && eWeight) {
-    eHeight.value = String(state.estatura);
-    eWeight.value = String(state.peso);
+  const showErr = (m) => { err.textContent = m; err.classList.remove("step-hidden"); };
+  const hideErr = () => { err.textContent = ""; err.classList.add("step-hidden"); };
 
-    const refreshStep2 = () => {
-      state.estatura = Number(eHeight.value);
-      state.peso = Number(eWeight.value);
-      const bmi = calcBmi(state.peso, state.estatura);
-      if (bmi !== null) {
-        const info = bmiCategory(bmi);
-        eBmiOut.textContent = bmi.toFixed(1).replace(".", ",");
-        eBmiCat.textContent = info.label;
-        eBmiMarker.style.left = bmiMarkerPercent(bmi).toFixed(1) + "%";
-      } else {
-        eBmiOut.textContent = "—";
-        eBmiCat.textContent = "Ingresa una estatura entre 120 y 230 cm y un peso entre 35 y 250 kg.";
-      }
-    };
-
-    eHeight.addEventListener("input", refreshStep2);
-    eWeight.addEventListener("input", refreshStep2);
-    refreshStep2();
+  $("#eval-height").value = state.estatura;
+  $("#eval-weight").value = state.peso;
+  function refreshBmi() {
+    state.estatura = Number($("#eval-height").value);
+    state.peso = Number($("#eval-weight").value);
+    const b = calcBmi(state.peso, state.estatura);
+    $("#eval-bmi-live").textContent = b === null ? "—" : fmt(b);
+    $("#eval-bmi-cat").textContent = b === null ? "Ingresa una estatura entre 120 y 230 cm y un peso entre 35 y 250 kg." : bmiLabel(b);
+    if (b !== null) $("#eval-bmi-marker").style.left = markerPct(b).toFixed(1) + "%";
   }
+  $("#eval-height").addEventListener("input", refreshBmi);
+  $("#eval-weight").addEventListener("input", refreshBmi);
+  refreshBmi();
 
-  // Single-select handlers
-  evalRoot.querySelectorAll("[data-single]").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      const group = btn.getAttribute("data-single");
-      const val = btn.getAttribute("data-value");
-      state[group] = val;
-      evalRoot.querySelectorAll('[data-single="' + group + '"]').forEach((b) => {
-        b.setAttribute("aria-pressed", b === btn ? "true" : "false");
-      });
-      hideError();
-    });
-  });
+  root.querySelectorAll("[data-single]").forEach((btn) => btn.addEventListener("click", () => {
+    const g = btn.dataset.single;
+    state[g] = btn.dataset.value;
+    root.querySelectorAll('[data-single="' + g + '"]').forEach((b) => b.setAttribute("aria-pressed", b === btn ? "true" : "false"));
+    if (g === "sexo") $("#embarazo-block").classList.toggle("step-hidden", !embarazoVisible());
+    if (g === "glp1") $("#tolerancia-block").classList.toggle("step-hidden", state.glp1 === "nunca");
+    hideErr();
+  }));
 
-  // Multi-select handlers (with "ninguna" mutual exclusivity)
-  evalRoot.querySelectorAll("[data-multi]").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      const group = btn.getAttribute("data-multi");
-      const val = btn.getAttribute("data-value");
-      const isNone = val === "ninguna";
-      const allBtns = Array.from(evalRoot.querySelectorAll('[data-multi="' + group + '"]'));
-      let list = state[group];
-
-      if (isNone) {
-        list = list.includes("ninguna") ? [] : ["ninguna"];
-      } else {
-        list = list.filter((v) => v !== "ninguna");
-        if (list.includes(val)) {
-          list = list.filter((v) => v !== val);
-        } else {
-          list.push(val);
-        }
-      }
-      state[group] = list;
-      allBtns.forEach((b) => {
-        const v = b.getAttribute("data-value");
-        b.setAttribute("aria-checked", list.includes(v) ? "true" : "false");
-      });
-      hideError();
-    });
-  });
-
-  function showError(msg) {
-    errorBox.textContent = msg;
-    errorBox.classList.remove("step-hidden");
-  }
-  function hideError() {
-    errorBox.textContent = "";
-    errorBox.classList.add("step-hidden");
-  }
-
-  function validateStep(n) {
-    if (n === 1 && !state.objetivo) return "Selecciona tu objetivo principal para continuar.";
-    if (n === 2) {
-      const bmi = calcBmi(state.peso, state.estatura);
-      if (bmi === null) return "Verifica tu estatura (120–230 cm) y tu peso (35–250 kg).";
+  root.querySelectorAll("[data-multi]").forEach((btn) => btn.addEventListener("click", () => {
+    const g = btn.dataset.multi, v = btn.dataset.value;
+    let list = state[g];
+    if (v === "ninguna") list = list.includes("ninguna") ? [] : ["ninguna"];
+    else {
+      list = list.filter((x) => x !== "ninguna");
+      list = list.includes(v) ? list.filter((x) => x !== v) : list.concat(v);
     }
-    if (n === 3 && !state.intentos) return "Selecciona una opción sobre tus intentos previos.";
-    if (n === 4 && state.condiciones.length === 0) return "Selecciona al menos una opción (o 'Ninguna de las anteriores').";
-    if (n === 5 && state.seguridad.length === 0) return "Confirma este paso de seguridad seleccionando lo que aplique o 'Ninguna de las anteriores'.";
-    if (n === 6 && !state.examenes) return "Indícanos si cuentas con exámenes de laboratorio recientes.";
-    if (n === 7 && !state.modalidad) return "Elige si prefieres atención por telemedicina o presencial en Bogotá.";
+    state[g] = list;
+    root.querySelectorAll('[data-multi="' + g + '"]').forEach((b) => b.setAttribute("aria-checked", list.includes(b.dataset.value) ? "true" : "false"));
+    hideErr();
+  }));
+
+  const embarazoVisible = () => state.sexo === "mujer";
+
+  function validate(step) {
+    switch (step.type) {
+      case "single": return state[step.key] ? null : "Selecciona una opción para continuar.";
+      case "medidas": return calcBmi(state.peso, state.estatura) === null ? "Verifica tu estatura (120–230 cm) y tu peso (35–250 kg)." : null;
+      case "sexo":
+        if (!state.sexo) return "Selecciona tu sexo biológico.";
+        if (embarazoVisible() && !state.embarazo) return "Indica si estás en embarazo, lactancia o planeas un embarazo.";
+        return null;
+      case "glp1":
+        if (!state.glp1) return "Indica tu experiencia previa con semaglutida o tirzepatida.";
+        if (state.glp1 !== "nunca" && !state.tolerancia) return "Cuéntanos cómo toleraste el tratamiento previo.";
+        return null;
+      case "multi": return state[step.key].length ? null : "Selecciona al menos una opción (o «Ninguna de las anteriores»).";
+      case "medicamentos":
+        if (!state.medicamentos.length) return "Selecciona los medicamentos que tomas o «Ninguno».";
+        if (!state.alergias) return "Indica si tienes alguna alergia a medicamentos.";
+        return null;
+      case "contacto": {
+        state.nombre = $("#eval-nombre").value.trim();
+        state.whatsapp = $("#eval-whatsapp").value.trim();
+        state.ciudad = $("#eval-ciudad").value.trim();
+        if (state.nombre.length < 2) return "Escribe tu nombre.";
+        if (state.whatsapp.replace(/\D/g, "").length < 7) return "Escribe un número de WhatsApp válido.";
+        if (state.ciudad.length < 2) return "Escribe tu ciudad.";
+        if (!$("#eval-datos").checked) return "Autoriza el tratamiento de tus datos para continuar.";
+        return null;
+      }
+    }
     return null;
   }
 
-  function renderStep() {
-    hideError();
-    if (state.step <= state.totalSteps) {
-      resultPanel.classList.add("step-hidden");
-      navBar.classList.remove("step-hidden");
-      steps.forEach((el) => {
-        const s = Number(el.getAttribute("data-step"));
-        el.classList.toggle("step-hidden", s !== state.step);
-      });
-      const pct = Math.round((state.step / state.totalSteps) * 100);
-      progressFill.style.width = pct + "%";
-      stepLabel.textContent = "Paso " + state.step + " de " + state.totalSteps;
-      btnPrev.disabled = state.step === 1;
-      btnNext.textContent = state.step === state.totalSteps ? "Ver mi orientación médica" : "Continuar";
+  function render() {
+    hideErr();
+    if (!finished) {
+      result.classList.add("step-hidden");
+      nav.classList.remove("step-hidden");
+      const cur = STEPS[idx];
+      sections.forEach((el) => el.classList.toggle("step-hidden", el.dataset.step !== cur.id));
+      $("#embarazo-block").classList.toggle("step-hidden", !embarazoVisible());
+      $("#tolerancia-block").classList.toggle("step-hidden", !state.glp1 || state.glp1 === "nunca");
+      fill.style.width = Math.round(((idx + 1) / STEPS.length) * 100) + "%";
+      label.textContent = "Pregunta " + (idx + 1) + " de " + STEPS.length;
+      prev.disabled = idx === 0;
+      next.textContent = idx === STEPS.length - 1 ? "Ver mi fórmula sugerida" : "Continuar";
+      const h = sections.find((el) => el.dataset.step === cur.id)?.querySelector("h2");
+      if (h && idx > 0) { h.setAttribute("tabindex", "-1"); h.focus({ preventScroll: true }); }
     } else {
-      steps.forEach((el) => el.classList.add("step-hidden"));
-      navBar.classList.add("step-hidden");
-      progressFill.style.width = "100%";
-      stepLabel.textContent = "Orientación completada";
+      sections.forEach((el) => el.classList.add("step-hidden"));
+      nav.classList.add("step-hidden");
+      fill.style.width = "100%";
+      label.textContent = "Test completado";
       renderResult();
-      resultPanel.classList.remove("step-hidden");
-      resultPanel.scrollIntoView({ behavior: "smooth", block: "start" });
+      result.classList.remove("step-hidden");
+      result.scrollIntoView({ behavior: "smooth", block: "start" });
     }
   }
 
-  function renderResult() {
+  next.addEventListener("click", () => {
+    const m = validate(STEPS[idx]);
+    if (m) { showErr(m); return; }
+    if (idx < STEPS.length - 1) idx++; else finished = true;
+    render();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  });
+  prev.addEventListener("click", () => { if (idx > 0) { idx--; render(); } });
+  $("#eval-restart").addEventListener("click", () => { idx = 0; finished = false; render(); });
+
+  function analysis() {
     const bmi = calcBmi(state.peso, state.estatura) || 0;
-    const redFlags = state.seguridad.filter((v) => v !== "ninguna");
-    const comorbidities = state.condiciones.filter((v) => v !== "ninguna");
-    const hasRedFlag = redFlags.length > 0;
-    const isStandardCandidate = !hasRedFlag && (bmi >= 30 || (bmi >= 27 && comorbidities.length > 0));
-    const isBorderline = !hasRedFlag && bmi >= 27 && bmi < 30 && comorbidities.length === 0;
+    const comorb = state.condiciones.filter((x) => x !== "ninguna");
+    const flags = state.seguridad.filter((x) => x !== "ninguna");
+    if (state.edad === "menor") flags.push("menor de 18 años");
+    if (embarazoVisible() && state.embarazo === "si") flags.push("embarazo, lactancia o planes de embarazo");
+    const critical = flags.length > 0;
+    const eligibleBmi = bmi >= 30 || (bmi >= 27 && comorb.length > 0);
+    const review = !critical && !eligibleBmi && bmi >= 27;
+    const lowBmi = !critical && !eligibleBmi && !review;
 
-    const badge = evalRoot.querySelector("#res-badge");
-    const title = evalRoot.querySelector("#res-title");
-    const summary = evalRoot.querySelector("#res-summary");
-    const bmiVal = evalRoot.querySelector("#res-bmi-val");
-    const bmiLabel = evalRoot.querySelector("#res-bmi-label");
-    const planBox = evalRoot.querySelector("#res-plan-box");
-    const waCta = evalRoot.querySelector("#res-wa-cta");
-    const secondaryCta = evalRoot.querySelector("#res-secondary-cta");
+    let formula = "semaglutida";
+    const reasons = [];
+    if (state.glp1 === "tirzepatida" && state.tolerancia !== "efectos") { formula = "tirzepatida"; reasons.push("ya usaste tirzepatida y la toleraste"); }
+    else if (state.glp1 === "semaglutida" && state.tolerancia === "efectos") { formula = "tirzepatida"; reasons.push("tuviste efectos secundarios con semaglutida"); }
+    else if (state.glp1 === "tirzepatida" && state.tolerancia === "efectos") { formula = "semaglutida"; reasons.push("tuviste efectos secundarios con tirzepatida"); }
+    else if (state.glp1 === "semaglutida") { formula = "semaglutida"; reasons.push("ya usaste semaglutida y la toleraste"); }
+    else if (bmi >= 35 || state.objetivo === "bajar-mas" || comorb.some((c) => /diabetes tipo 2|resistencia/.test(c))) {
+      formula = "tirzepatida";
+      if (bmi >= 35) reasons.push("tu IMC es igual o mayor a 35");
+      if (state.objetivo === "bajar-mas") reasons.push("tu meta es una reducción de peso más amplia");
+      if (comorb.some((c) => /diabetes tipo 2|resistencia/.test(c))) reasons.push("reportaste diabetes tipo 2 o resistencia a la insulina");
+    } else reasons.push("no tienes experiencia previa con GLP-1 y tu perfil encaja con un inicio con semaglutida");
 
-    bmiVal.textContent = bmi.toFixed(1).replace(".", ",");
-    bmiLabel.textContent = bmiCategory(bmi).label;
-
-    const modText = state.modalidad === "presencial" ? "presencial en Bogotá" : "telemedicina";
-    const examText =
-      state.examenes === "si"
-        ? "tengo exámenes recientes"
-        : state.examenes === "panel"
-        ? "me interesa el panel de exámenes previo"
-        : "quiero que el médico me indique qué exámenes necesito";
-
-    if (hasRedFlag) {
-      badge.textContent = "Seguridad clínica prioritaria";
-      title.textContent = "Te recomendamos una valoración médica directa antes de considerar terapias GLP-1";
-      summary.textContent =
-        "Reportaste uno o más antecedentes que requieren evaluación médica cuidadosa (" +
-        redFlags.join(", ") +
-        "). Por tu seguridad, en Rogans no habilitamos protocolos automáticos en línea cuando existe una posible contraindicación para semaglutida o tirzepatida.";
-      planBox.innerHTML =
-        '<h3 class="text-base font-bold text-ink">Siguiente paso recomendado</h3>' +
-        '<ul class="mt-3 space-y-2 text-sm text-muted">' +
-        '<li>• <strong>Valoración médica personalizada ($79.000 COP</strong>, tarifa regular $110.000 COP) para revisar tu historia clínica completa y explorar alternativas seguras.</li>' +
-        '<li>• <strong>Acompañamiento nutricional y psicológico</strong> adaptado a tus antecedentes, sin exponer tu salud.</li>' +
-        '<li>• Si estás en embarazo, lactancia o tienes antecedente de tiroides/pancreatitis, nuestro equipo te orientará hacia la especialidad adecuada.</li>' +
-        '</ul>';
-      const msg =
-        "Hola, completé la evaluación orientativa de control de peso en Rogans (IMC " +
-        bmi.toFixed(1) +
-        ", modalidad " +
-        modText +
-        "). Me indicaron valoración médica directa por antecedentes de seguridad clínica y quiero agendar consulta.";
-      waCta.href = WA_BASE + encodeURIComponent(msg);
-      waCta.textContent = "Hablar con el equipo médico por WhatsApp";
-      secondaryCta.href = "https://rogansya.com/medicina-general/";
-      secondaryCta.textContent = "Ver consulta de Medicina General";
-    } else if (isStandardCandidate || isBorderline) {
-      badge.textContent = isStandardCandidate
-        ? "Candidato orientativo a valoración médica GLP-1"
-        : "Candidato a valoración médica integral de peso";
-      title.textContent = isStandardCandidate
-        ? "Tu perfil califica para valoración médica de control de peso con semaglutida o tirzepatida"
-        : "Tu IMC está entre 27 y 29,9: un médico evaluará el plan más adecuado para ti";
-      summary.textContent = isStandardCandidate
-        ? "Con un IMC de " +
-          bmi.toFixed(1).replace(".", ",") +
-          " y sin banderas rojas reportadas en este tamizaje, el siguiente paso es una valoración médica en Rogans (" +
-          modText +
-          ") para confirmar elegibilidad clínica, revisar exámenes de laboratorio y definir si semaglutida, tirzepatida u otro plan médico-nutricional es la opción indicada."
-        : "Con un IMC de " +
-          bmi.toFixed(1).replace(".", ",") +
-          " sin comorbilidades reportadas, el médico revisará tu composición corporal, exámenes metabólicos e historia clínica para definir si conviene iniciar con plan nutricional médico o si aplica apoyo farmacológico.";
-
-      const labNote =
-        state.examenes === "si"
-          ? "Puedes llevar o enviar tus resultados recientes a la consulta para que el médico los revise."
-          : "Si no tienes exámenes recientes, en Rogans contamos con paneles previos en laboratorio en 22 ciudades o a domicilio (panel GLP-1 Tirzepatida $135.800 COP · panel Semaglutida $250.000 COP, resultados en máximo 72 h hábiles).";
-
-      planBox.innerHTML =
-        '<h3 class="text-base font-bold text-ink">Tu ruta sugerida en Rogans</h3>' +
-        '<ol class="mt-3 space-y-2.5 text-sm text-muted">' +
-        '<li><strong>1. Valoración médica inicial ($79.000 COP</strong> · valor regular $110.000 COP): 20 minutos por ' +
-        modText +
-        ' para revisar historia clínica, IMC y metas realistas.</li>' +
-        '<li><strong>2. Exámenes de laboratorio de seguridad:</strong> ' +
-        labNote +
-        '</li>' +
-        '<li><strong>3. Definición del plan y seguimiento:</strong> solo tras la consulta el médico prescribe la molécula, dosis y duración si es clínicamente seguro. El valor del tratamiento con medicación se informa según la formulación prescrita.</li>' +
-        '</ol>';
-
-      const msg =
-        "Hola, completé la evaluación de control de peso en Rogans. Mi IMC orientativo es " +
-        bmi.toFixed(1) +
-        ", prefiero " +
-        modText +
-        " y " +
-        examText +
-        ". Quiero agendar mi valoración médica inicial.";
-      waCta.href = WA_BASE + encodeURIComponent(msg);
-      waCta.textContent = "Agendar valoración médica por WhatsApp";
-      secondaryCta.href = "https://rogansya.com/examenes-medicos/tirzepatida/";
-      secondaryCta.textContent = "Ver panel de exámenes GLP-1";
-    } else {
-      badge.textContent = "Orientación nutricional y metabólica";
-      title.textContent = "Para tu IMC actual, recomendamos iniciar con plan nutricional y chequeo médico";
-      summary.textContent =
-        "Con un IMC de " +
-        bmi.toFixed(1).replace(".", ",") +
-        ", los protocolos farmacológicos con semaglutida o tirzepatida generalmente no son la primera línea clínica. En Rogans priorizamos tu seguridad y resultados sostenibles: nuestro equipo de nutrición, medicina general y psicología puede diseñar un plan a tu medida.";
-      planBox.innerHTML =
-        '<h3 class="text-base font-bold text-ink">Alternativas recomendadas en Rogans</h3>' +
-        '<ul class="mt-3 space-y-2 text-sm text-muted">' +
-        '<li>• <strong>Plan de Nutrición Rogans:</strong> acompañamiento por médica general, nutricionista y psicóloga en telemedicina o sede Bogotá.</li>' +
-        '<li>• <strong>Consulta médica general ($79.000 COP</strong>, valor regular $110.000 COP) para evaluar metabolismo, tiroides o resistencia a la insulina si sospechas causas hormonales.</li>' +
-        '</ul>';
-      const msg =
-        "Hola, completé la evaluación de control de peso en Rogans (IMC " +
-        bmi.toFixed(1) +
-        ", modalidad " +
-        modText +
-        "). Me gustaría conocer el programa de nutrición y valoración médica general.";
-      waCta.href = WA_BASE + encodeURIComponent(msg);
-      waCta.textContent = "Consultar programa de Nutrición por WhatsApp";
-      secondaryCta.href = "https://rogansya.com/nutricion/";
-      secondaryCta.textContent = "Conocer Nutrición en Rogans";
-    }
+    const medsReview = state.medicamentos.some((m) => m !== "ninguna");
+    return { bmi, comorb, flags, critical, eligibleBmi, review, lowBmi, formula, reasons, medsReview };
   }
 
-  btnPrev.addEventListener("click", () => {
-    if (state.step > 1) {
-      state.step -= 1;
-      renderStep();
-    }
-  });
+  function summaryText(a, extra) {
+    const exp = { nunca: "nunca ha usado", semaglutida: "usó semaglutida", tirzepatida: "usó tirzepatida", ambos: "usó ambas" }[state.glp1] || "";
+    const parts = [
+      "Nombre: " + state.nombre,
+      "Ciudad: " + state.ciudad,
+      "IMC: " + fmt(a.bmi),
+      "Condiciones: " + (a.comorb.length ? a.comorb.join(", ") : "ninguna"),
+      "Experiencia GLP-1: " + exp
+    ];
+    if (extra) parts.push(extra);
+    return parts.join(" | ");
+  }
 
-  btnNext.addEventListener("click", () => {
-    const err = validateStep(state.step);
-    if (err) {
-      showError(err);
-      return;
-    }
-    state.step += 1;
-    renderStep();
-  });
+  function planOption(id, title, note, badge) {
+    return '<label class="opt-choice !items-start" data-plan-option="' + id + '">' +
+      '<input type="radio" name="plan" value="' + id + '" class="mt-1 h-5 w-5 accent-[#00a49b]"' + (state.plan === id ? " checked" : "") + ">" +
+      '<span class="flex-1">' +
+      (badge ? '<span class="mb-1 inline-flex rounded-full bg-primary-500 px-2.5 py-0.5 text-[11px] font-bold text-ink">' + badge + "</span>" : "") +
+      '<span class="block text-sm font-semibold text-ink">' + title + "</span>" +
+      '<span class="block text-lg font-bold text-ink">' + PLANS[id].price + ' <span class="text-xs font-medium text-muted">COP · primer mes</span></span>' +
+      '<span class="block text-xs text-muted">' + note + "</span>" +
+      "</span></label>";
+  }
 
-  const restartBtn = evalRoot.querySelector("#eval-restart");
-  if (restartBtn) {
-    restartBtn.addEventListener("click", () => {
-      state.step = 1;
-      renderStep();
+  function planSelectorHtml() {
+    return '<fieldset class="mt-5" data-plan-selector><legend class="text-base font-bold text-ink">Elige tu plan</legend><div class="mt-3 grid gap-3">' +
+      planOption("base", "Plan Control de Peso", "Incluye medicamento (semaglutida o tirzepatida según validación médica), pre-evaluación clínica, validación médica asincrónica y seguimiento.", "") +
+      planOption("examenes", "Plan Control de Peso + Exámenes Médicos incluidos", "Incluye el panel de exámenes previos por solo $100.000 adicionales. Mejor opción si no tienes laboratorios recientes.", "Con exámenes incluidos") +
+      "</div></fieldset>";
+  }
+
+  function updateBuyLinks(a) {
+    const p = PLANS[state.plan];
+    const formula = a.formula === "tirzepatida" ? "Tirzepatida" : "Semaglutida";
+    const msg = "Hola, completé el test médico de control de peso en Rogans y quiero comprar el " + p.name + " por " + p.price + " COP. Fórmula sugerida por la pre-evaluación: " + formula + ". " + summaryText(a, "Exámenes: " + state.examenes);
+    const buy = $("#res-buy");
+    buy.href = WA + encodeURIComponent(msg);
+    buy.textContent = "Comprar el plan · " + p.price;
+    root.querySelectorAll("[data-plan-option]").forEach((l) => {
+      const on = l.dataset.planOption === state.plan;
+      l.classList.toggle("border-primary-600", on);
+      l.classList.toggle("bg-primary-50", on);
     });
   }
 
-  renderStep();
+  function renderResult() {
+    const a = analysis();
+    $("#res-bmi-val").textContent = fmt(a.bmi);
+    $("#res-bmi-label").textContent = bmiLabel(a.bmi);
+    const badge = $("#res-badge"), title = $("#res-title"), summary = $("#res-summary"), body = $("#res-body");
+    const waCta = $("#res-wa-cta"), secCta = $("#res-secondary-cta");
+
+    if (!a.critical && a.eligibleBmi) {
+      const isTirz = a.formula === "tirzepatida";
+      badge.textContent = "Fórmula sugerida por la pre-evaluación con IA";
+      title.textContent = isTirz ? "Plan con Tirzepatida" : "Plan con Semaglutida";
+      summary.textContent = "Según tus respuestas (" + a.reasons.join("; ") + "), nuestra pre-evaluación propone " + (isTirz ? "tirzepatida (agonista dual GIP/GLP-1)" : "semaglutida (agonista GLP-1)") + ". Los medicamentos del programa son semaglutida y tirzepatida; el médico confirma cuál es adecuado para ti.";
+      body.innerHTML =
+        '<div class="mt-4 rounded-2xl border border-primary-200 bg-primary-50 p-4 text-sm text-muted" data-async-note>' +
+        '<p class="font-semibold text-primary-950">Un médico revisa y valida tu caso</p>' +
+        '<p class="mt-1">Nuestra pre-evaluación con IA propone esta opción según tus respuestas; un médico de Rogans revisa y valida tus datos de manera asincrónica y puede ajustar el medicamento o la dosis antes de despachar tu tratamiento.</p></div>' +
+        (a.medsReview ? '<p class="mt-3 text-xs text-muted">Reportaste medicamentos actuales: el médico revisará posibles interacciones antes de confirmar la fórmula.</p>' : "") +
+        '<ul class="mt-4 grid gap-2 text-sm text-muted sm:grid-cols-2"><li>✓ Medicamento incluido según validación médica</li><li>✓ Validación médica asincrónica incluida</li><li>✓ Seguimiento médico por WhatsApp</li><li>✓ Sin necesidad de cita en vivo</li></ul>' +
+        planSelectorHtml() +
+        '<a id="res-buy" href="#" rel="noopener" class="btn-primary mt-5 w-full" data-cta="resultado-comprar">Comprar el plan</a>' +
+        '<p class="mt-2 text-center text-xs text-muted">La compra se coordina con el equipo de Rogans por WhatsApp con tu plan y el resumen del test precargados.</p>' +
+        '<aside class="mt-6 rounded-2xl border border-line bg-surface p-4 text-sm text-muted" data-secondary-options aria-label="Otras opciones">' +
+        '<p class="font-medium text-muted">Otras opciones</p><div class="mt-2 flex flex-col gap-2 sm:flex-row sm:flex-wrap">' +
+        '<a href="' + WA + encodeURIComponent("Hola, completé el test médico de control de peso en Rogans (" + summaryText(a) + ") y prefiero agendar una cita con el médico por $79.000 antes de comprar.") + '" rel="noopener" class="inline-flex min-h-[44px] items-center text-sm font-medium text-muted underline underline-offset-2 hover:text-ink" data-cta="resultado-cita">Agendar cita con el médico ($79.000)</a>' +
+        '<a href="https://rogansya.com/examenes-medicos/tirzepatida/" rel="noopener" class="inline-flex min-h-[44px] items-center text-sm font-medium text-muted underline underline-offset-2 hover:text-ink" data-cta="resultado-examenes">Comprar solo los exámenes médicos</a>' +
+        "</div></aside>" +
+        '<p class="mt-4 flex items-center gap-2 text-xs text-muted"><span class="font-bold text-ink">4,8 ★</span> · 331 reseñas verificadas en Google de pacientes de Rogans IPS · IPS habilitada en Bogotá</p>';
+      body.querySelectorAll('input[name="plan"]').forEach((r) => r.addEventListener("change", () => { state.plan = r.value; updateBuyLinks(a); }));
+      if (state.examenes === "panel" && !params.get("plan")) state.plan = "examenes";
+      const radio = body.querySelector('input[name="plan"][value="' + state.plan + '"]');
+      if (radio) radio.checked = true;
+      updateBuyLinks(a);
+      waCta.classList.add("step-hidden");
+      secCta.classList.add("step-hidden");
+      return;
+    }
+
+    waCta.classList.remove("step-hidden");
+    secCta.classList.remove("step-hidden");
+    if (a.critical) {
+      badge.textContent = "Seguridad clínica prioritaria";
+      title.textContent = "Por tus respuestas no podemos habilitar la compra directa del plan";
+      summary.textContent = "Reportaste: " + a.flags.join(", ") + ". Por tu seguridad, semaglutida y tirzepatida no se ofrecen en línea cuando hay una posible contraindicación. Un médico de Rogans debe valorar tu caso en una cita.";
+      body.innerHTML = '<div class="mt-5 rounded-2xl bg-primary-50 p-5" data-blocked="bandera-roja"><h3 class="text-base font-bold text-ink">Siguiente paso recomendado</h3><ul class="mt-3 space-y-2 text-sm text-muted"><li>• Cita con el médico por <strong>$79.000 COP</strong> (valor regular $110.000), por telemedicina o presencial en Bogotá, para revisar tu historia clínica y alternativas seguras.</li><li>• Acompañamiento de Nutrición Rogans si buscas apoyo en hábitos y alimentación.</li></ul></div>';
+      waCta.href = WA + encodeURIComponent("Hola, completé el test médico de control de peso en Rogans (" + summaryText(a, "antecedentes de seguridad clínica") + ") y quiero agendar una cita con el médico por $79.000.");
+      waCta.textContent = "Agendar cita con el médico · $79.000";
+      secCta.href = "https://rogansya.com/nutricion/";
+      secCta.textContent = "Conocer Nutrición en Rogans";
+    } else if (a.review) {
+      badge.textContent = "Revisión médica necesaria";
+      title.textContent = "Tu caso requiere valoración médica antes de definir un plan con medicamento";
+      summary.textContent = "Con un IMC de " + fmt(a.bmi) + " sin condiciones asociadas reportadas, el criterio habitual para semaglutida o tirzepatida no se cumple de forma clara. Por eso no habilitamos la compra directa: un médico revisará tu composición corporal, exámenes e historia clínica.";
+      body.innerHTML = '<div class="mt-5 rounded-2xl bg-primary-50 p-5" data-blocked="revision"><h3 class="text-base font-bold text-ink">Opciones para ti</h3><ul class="mt-3 space-y-2 text-sm text-muted"><li>• Cita con el médico por <strong>$79.000 COP</strong>, por telemedicina o presencial en Bogotá.</li><li>• Plan de Nutrición Rogans con médica general, nutricionista y psicóloga.</li></ul></div>';
+      waCta.href = WA + encodeURIComponent("Hola, completé el test médico de control de peso en Rogans (" + summaryText(a) + ") y quiero agendar una cita con el médico por $79.000.");
+      waCta.textContent = "Agendar cita con el médico · $79.000";
+      secCta.href = "https://rogansya.com/nutricion/";
+      secCta.textContent = "Conocer Nutrición en Rogans";
+    } else {
+      badge.textContent = "Orientación nutricional y metabólica";
+      title.textContent = "Para tu IMC actual no recomendamos iniciar con semaglutida o tirzepatida";
+      summary.textContent = "Con un IMC de " + fmt(a.bmi) + ", los medicamentos para pérdida de peso generalmente no están indicados. Por seguridad no habilitamos la compra del plan; te recomendamos acompañamiento nutricional y, si lo necesitas, una consulta médica.";
+      body.innerHTML = '<div class="mt-5 rounded-2xl bg-primary-50 p-5" data-blocked="imc-bajo"><h3 class="text-base font-bold text-ink">Alternativas recomendadas en Rogans</h3><ul class="mt-3 space-y-2 text-sm text-muted"><li>• Plan de Nutrición Rogans: médica general, nutricionista y psicóloga, en telemedicina o sede Bogotá.</li><li>• Cita con el médico por <strong>$79.000 COP</strong> para evaluar tu metabolismo si lo necesitas.</li></ul></div>';
+      waCta.href = WA + encodeURIComponent("Hola, completé el test médico de control de peso en Rogans (" + summaryText(a) + ") y me gustaría conocer el programa de Nutrición.");
+      waCta.textContent = "Consultar Nutrición por WhatsApp";
+      secCta.href = WA + encodeURIComponent("Hola, completé el test médico de control de peso en Rogans (" + summaryText(a) + ") y quiero agendar una cita con el médico por $79.000.");
+      secCta.textContent = "Agendar cita con el médico · $79.000";
+    }
+  }
+
+  render();
 })();

@@ -4,8 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="robots" content="noindex, nofollow">
-  <title>Evaluación de elegibilidad · Control de peso médico Rogans</title>
-  <meta name="description" content="Cuestionario orientativo de 7 pasos con cálculo de IMC y tamizaje de seguridad clínica para control de peso médico en Rogans.">
+  <title>Test médico de control de peso con semaglutida y tirzepatida · Rogans</title>
+  <meta name="description" content="Test médico en línea de 10 preguntas para el Plan Control de Peso de Rogans: cálculo de IMC, tamizaje de seguridad, fórmula sugerida (semaglutida o tirzepatida) y validación médica asincrónica.">
   <link rel="canonical" href="https://estebanlopez-rogans.github.io/rogans-preview/embudo-peso-glp1/evaluacion/">
   <meta name="theme-color" content="#00D0C0">
   <link rel="icon" href="data:,">
@@ -13,70 +13,57 @@
   <link rel="preload" href="../assets/fonts/poppins-600.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="../assets/styles.css">
   <link rel="stylesheet" href="../assets/peso.css">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"MedicalClinic","@id":"https://rogansya.com/#clinic","name":"Rogans","legalName":"Rogans S.A.S.","taxID":"901502763-4","url":"https://rogansya.com/","telephone":"+573209234629","email":"salud@rogansya.com","address":{"@type":"PostalAddress","streetAddress":"Autopista Norte # 106-71, Piso 4, Oficina 401","addressLocality":"Bogotá","addressCountry":"CO"}}]}</script>
   <script src="../assets/utm.js" defer></script>
 </head>
 <body class="bg-surface text-ink font-sans antialiased min-h-screen flex flex-col">
   <a href="#contenido" class="sr-only focus:not-sr-only focus:absolute focus:z-[60] focus:bg-white focus:p-3">Saltar al contenido</a>
+  <div class="relative z-50 bg-primary-100 text-ink text-center text-xs sm:text-sm font-semibold py-1.5 px-3" role="note">Vista previa / prototipo de prueba — no es el sitio en vivo · No se envía ni se cobra nada</div>
 
   <header class="sticky top-0 z-40 border-b border-line bg-white/95 backdrop-blur">
     <div class="mx-auto max-w-3xl flex items-center justify-between gap-3 px-4 h-14">
       <a href="../" class="flex items-center" aria-label="Volver a la página principal de Rogans"><img src="../assets/logo-header.svg" alt="Rogans Care" width="101" height="33" class="h-8 w-auto"></a>
-      <a href="../" class="text-xs font-semibold text-primary-700 hover:underline">Volver a la landing</a>
+      <span class="hidden text-xs text-muted sm:inline">IPS con sede física en Bogotá</span>
+      <a href="../" class="inline-flex min-h-[44px] items-center text-xs font-semibold text-primary-700 hover:underline">Volver a la landing</a>
     </div>
   </header>
 
-  <main id="contenido" class="mx-auto w-full max-w-2xl flex-1 px-4 py-8 sm:py-10" data-peso-eval>
-    <div class="mb-6">
+  <main id="contenido" class="mx-auto w-full max-w-2xl flex-1 px-4 py-6 sm:py-10" data-peso-eval>
+    <h1 class="text-lg font-bold text-primary-950 sm:text-xl">Test médico de control de peso · semaglutida y tirzepatida</h1>
+    <div class="mb-5 mt-3">
       <div class="flex items-center justify-between text-xs font-semibold text-muted">
-        <span id="eval-step-label">Paso 1 de 7</span>
-        <span>Confidencial · Orientativo</span>
+        <span id="eval-step-label">Pregunta 1 de 10</span>
+        <span>Confidencial · Un médico valida tus datos</span>
       </div>
-      <div class="progress-track mt-2">
-        <div id="eval-progress-fill" class="progress-fill" style="width: 14%;"></div>
+      <div class="progress-track mt-2" role="progressbar" aria-label="Progreso del test">
+        <div id="eval-progress-fill" class="progress-fill" style="width: 10%;"></div>
       </div>
     </div>
 
-    <div class="card !p-6 sm:!p-8">
-      <h1 class="sr-only">Evaluación de elegibilidad para control de peso médico en Rogans</h1>
-
-      <!-- Paso 1 -->
-      <section data-step="1" aria-labelledby="s1-h">
+    <div class="card !p-5 sm:!p-8">
+      <section data-step="objetivo" aria-labelledby="s-objetivo">
         <p class="text-xs font-semibold uppercase tracking-wide text-primary-700">Tu meta</p>
-        <h2 id="s1-h" class="mt-2 text-2xl font-bold text-ink">¿Cuál es tu objetivo principal hoy?</h2>
-        <p class="mt-1 text-sm text-muted">Esto nos ayuda a enfocar tu orientación clínica.</p>
+        <h2 id="s-objetivo" class="mt-2 text-2xl font-bold text-ink">¿Cuál es tu meta principal de peso y salud?</h2>
         <div class="mt-5 space-y-3">
-          <button type="button" class="opt-choice" data-single="objetivo" data-value="bajar-peso" aria-pressed="false">
-            <span class="opt-dot" aria-hidden="true"></span>
-            <span><strong class="block text-sm font-semibold">Bajar de peso con acompañamiento médico</strong><span class="block text-xs text-muted">Busco un plan seguro y supervisado por profesionales.</span></span>
-          </button>
-          <button type="button" class="opt-choice" data-single="objetivo" data-value="salud-metabolica" aria-pressed="false">
-            <span class="opt-dot" aria-hidden="true"></span>
-            <span><strong class="block text-sm font-semibold">Mejorar mi salud metabólica y energía</strong><span class="block text-xs text-muted">Quiero controlar peso, apetito y marcadores como glucosa o lípidos.</span></span>
-          </button>
-          <button type="button" class="opt-choice" data-single="objetivo" data-value="sin-rebote" aria-pressed="false">
-            <span class="opt-dot" aria-hidden="true"></span>
-            <span><strong class="block text-sm font-semibold">Lograr resultados sostenibles sin efecto rebote</strong><span class="block text-xs text-muted">He probado dietas antes y necesito estructura médica y nutricional.</span></span>
-          </button>
-          <button type="button" class="opt-choice" data-single="objetivo" data-value="evaluar-glp1" aria-pressed="false">
-            <span class="opt-dot" aria-hidden="true"></span>
-            <span><strong class="block text-sm font-semibold">Saber si soy candidato a semaglutida o tirzepatida</strong><span class="block text-xs text-muted">Quiero criterio médico honesto sobre elegibilidad y exámenes.</span></span>
-          </button>
+          <button type="button" class="opt-choice" data-single="objetivo" data-value="bajar-moderado" aria-pressed="false"><span class="opt-dot" aria-hidden="true"></span><span><strong class="block text-sm font-semibold">Bajar entre 5 y 10 kg con acompañamiento médico</strong></span></button>
+          <button type="button" class="opt-choice" data-single="objetivo" data-value="bajar-mas" aria-pressed="false"><span class="opt-dot" aria-hidden="true"></span><span><strong class="block text-sm font-semibold">Bajar más de 10 kg de forma segura y sostenida</strong></span></button>
+          <button type="button" class="opt-choice" data-single="objetivo" data-value="salud-metabolica" aria-pressed="false"><span class="opt-dot" aria-hidden="true"></span><span><strong class="block text-sm font-semibold">Mejorar mi salud metabólica</strong><span class="block text-xs text-muted">Glucosa, colesterol, presión o resistencia a la insulina.</span></span></button>
+          <button type="button" class="opt-choice" data-single="objetivo" data-value="sin-rebote" aria-pressed="false"><span class="opt-dot" aria-hidden="true"></span><span><strong class="block text-sm font-semibold">Mantener resultados sin efecto rebote</strong></span></button>
         </div>
       </section>
 
-      <!-- Paso 2 -->
-      <section data-step="2" class="step-hidden" aria-labelledby="s2-h">
-        <p class="text-xs font-semibold uppercase tracking-wide text-primary-700">Cálculo de IMC</p>
-        <h2 id="s2-h" class="mt-2 text-2xl font-bold text-ink">¿Cuál es tu estatura y peso actual?</h2>
-        <p class="mt-1 text-sm text-muted">Calculamos tu Índice de Masa Corporal (IMC) en tiempo real para orientar tu valoración.</p>
+      <section data-step="medidas" class="step-hidden" aria-labelledby="s-medidas">
+        <p class="text-xs font-semibold uppercase tracking-wide text-primary-700">Datos antropométricos</p>
+        <h2 id="s-medidas" class="mt-2 text-2xl font-bold text-ink">¿Cuál es tu estatura y peso actual?</h2>
+        <p class="mt-1 text-sm text-muted">Calculamos tu IMC en tiempo real.</p>
         <div class="mt-5 grid gap-4 sm:grid-cols-2">
           <div>
             <label for="eval-height" class="block text-sm font-semibold text-ink">Estatura (cm)</label>
-            <input id="eval-height" type="number" min="120" max="230" step="1" class="field mt-2 w-full min-h-[48px] px-4 py-3 border border-line text-base" value="170">
+            <input id="eval-height" type="number" inputmode="decimal" min="120" max="230" step="1" class="field mt-2 w-full min-h-[48px] px-4 py-3 border border-line text-base" value="170">
           </div>
           <div>
             <label for="eval-weight" class="block text-sm font-semibold text-ink">Peso actual (kg)</label>
-            <input id="eval-weight" type="number" min="35" max="250" step="0.5" class="field mt-2 w-full min-h-[48px] px-4 py-3 border border-line text-base" value="88">
+            <input id="eval-weight" type="number" inputmode="decimal" min="35" max="250" step="0.5" class="field mt-2 w-full min-h-[48px] px-4 py-3 border border-line text-base" value="88">
           </div>
         </div>
         <div class="mt-5 rounded-2xl bg-primary-50 p-4">
@@ -84,146 +71,153 @@
             <span class="text-xs font-semibold uppercase tracking-wide text-primary-700">IMC calculado</span>
             <span id="eval-bmi-live" class="text-2xl font-bold text-ink">30,4</span>
           </div>
-          <div class="bmi-scale mt-3" aria-hidden="true">
-            <span id="eval-bmi-marker" class="bmi-marker" style="left: 55%;"></span>
-          </div>
+          <div class="bmi-scale mt-3" aria-hidden="true"><span id="eval-bmi-marker" class="bmi-marker" style="left: 55%;"></span></div>
           <p id="eval-bmi-cat" class="mt-2 text-xs font-medium text-muted"></p>
         </div>
       </section>
 
-      <!-- Paso 3 -->
-      <section data-step="3" class="step-hidden" aria-labelledby="s3-h">
-        <p class="text-xs font-semibold uppercase tracking-wide text-primary-700">Historial</p>
-        <h2 id="s3-h" class="mt-2 text-2xl font-bold text-ink">¿Qué has intentado antes para controlar tu peso?</h2>
+      <section data-step="edad" class="step-hidden" aria-labelledby="s-edad">
+        <p class="text-xs font-semibold uppercase tracking-wide text-primary-700">Edad</p>
+        <h2 id="s-edad" class="mt-2 text-2xl font-bold text-ink">¿Qué edad tienes?</h2>
+        <p class="mt-1 text-sm text-muted">El programa en línea está dirigido a personas adultas.</p>
         <div class="mt-5 space-y-3">
-          <button type="button" class="opt-choice" data-single="intentos" data-value="dieta-ejercicio" aria-pressed="false">
-            <span class="opt-dot" aria-hidden="true"></span>
-            <span class="text-sm font-medium">Cambios de alimentación y ejercicio por mi cuenta</span>
-          </button>
-          <button type="button" class="opt-choice" data-single="intentos" data-value="nutricionista" aria-pressed="false">
-            <span class="opt-dot" aria-hidden="true"></span>
-            <span class="text-sm font-medium">Plan con nutricionista o médico previamente</span>
-          </button>
-          <button type="button" class="opt-choice" data-single="intentos" data-value="medicamentos-previos" aria-pressed="false">
-            <span class="opt-dot" aria-hidden="true"></span>
-            <span class="text-sm font-medium">He usado medicamentos para control de peso antes</span>
-          </button>
-          <button type="button" class="opt-choice" data-single="intentos" data-value="primera-vez" aria-pressed="false">
-            <span class="opt-dot" aria-hidden="true"></span>
-            <span class="text-sm font-medium">Es la primera vez que busco acompañamiento profesional</span>
-          </button>
+          <button type="button" class="opt-choice" data-single="edad" data-value="menor" aria-pressed="false"><span class="opt-dot" aria-hidden="true"></span><span><strong class="block text-sm font-semibold">Menor de 18 años</strong></span></button>
+          <button type="button" class="opt-choice" data-single="edad" data-value="18-39" aria-pressed="false"><span class="opt-dot" aria-hidden="true"></span><span><strong class="block text-sm font-semibold">Entre 18 y 39 años</strong></span></button>
+          <button type="button" class="opt-choice" data-single="edad" data-value="40-64" aria-pressed="false"><span class="opt-dot" aria-hidden="true"></span><span><strong class="block text-sm font-semibold">Entre 40 y 64 años</strong></span></button>
+          <button type="button" class="opt-choice" data-single="edad" data-value="65+" aria-pressed="false"><span class="opt-dot" aria-hidden="true"></span><span><strong class="block text-sm font-semibold">65 años o más</strong></span></button>
         </div>
       </section>
 
-      <!-- Paso 4 -->
-      <section data-step="4" class="step-hidden" aria-labelledby="s4-h">
-        <p class="text-xs font-semibold uppercase tracking-wide text-primary-700">Salud metabólica</p>
-        <h2 id="s4-h" class="mt-2 text-2xl font-bold text-ink">¿Te han diagnosticado alguna de estas condiciones?</h2>
+      <section data-step="sexo" class="step-hidden" aria-labelledby="s-sexo">
+        <p class="text-xs font-semibold uppercase tracking-wide text-primary-700">Sexo biológico</p>
+        <h2 id="s-sexo" class="mt-2 text-2xl font-bold text-ink">¿Cuál es tu sexo biológico?</h2>
+        <div class="mt-5 space-y-3">
+          <button type="button" class="opt-choice" data-single="sexo" data-value="mujer" aria-pressed="false"><span class="opt-dot" aria-hidden="true"></span><span><strong class="block text-sm font-semibold">Mujer</strong></span></button>
+          <button type="button" class="opt-choice" data-single="sexo" data-value="hombre" aria-pressed="false"><span class="opt-dot" aria-hidden="true"></span><span><strong class="block text-sm font-semibold">Hombre</strong></span></button>
+        </div>
+        <div id="embarazo-block" class="step-hidden mt-6 border-t border-line pt-5">
+          <h3 class="text-base font-semibold text-ink">¿Estás embarazada, en lactancia o planeas un embarazo en los próximos meses?</h3>
+          <div class="mt-3 space-y-3">
+          <button type="button" class="opt-choice" data-single="embarazo" data-value="si" aria-pressed="false"><span class="opt-dot" aria-hidden="true"></span><span><strong class="block text-sm font-semibold">Sí</strong></span></button>
+          <button type="button" class="opt-choice" data-single="embarazo" data-value="no" aria-pressed="false"><span class="opt-dot" aria-hidden="true"></span><span><strong class="block text-sm font-semibold">No</strong></span></button>
+          </div>
+        </div>
+      </section>
+
+      <section data-step="glp1" class="step-hidden" aria-labelledby="s-glp1">
+        <p class="text-xs font-semibold uppercase tracking-wide text-primary-700">Experiencia previa</p>
+        <h2 id="s-glp1" class="mt-2 text-2xl font-bold text-ink">¿Has usado antes semaglutida o tirzepatida?</h2>
+        <div class="mt-5 space-y-3">
+          <button type="button" class="opt-choice" data-single="glp1" data-value="nunca" aria-pressed="false"><span class="opt-dot" aria-hidden="true"></span><span><strong class="block text-sm font-semibold">Nunca los he usado</strong></span></button>
+          <button type="button" class="opt-choice" data-single="glp1" data-value="semaglutida" aria-pressed="false"><span class="opt-dot" aria-hidden="true"></span><span><strong class="block text-sm font-semibold">Ya usé semaglutida</strong></span></button>
+          <button type="button" class="opt-choice" data-single="glp1" data-value="tirzepatida" aria-pressed="false"><span class="opt-dot" aria-hidden="true"></span><span><strong class="block text-sm font-semibold">Ya usé tirzepatida</strong></span></button>
+          <button type="button" class="opt-choice" data-single="glp1" data-value="ambos" aria-pressed="false"><span class="opt-dot" aria-hidden="true"></span><span><strong class="block text-sm font-semibold">He usado ambas</strong></span></button>
+        </div>
+        <div id="tolerancia-block" class="step-hidden mt-6 border-t border-line pt-5">
+          <h3 class="text-base font-semibold text-ink">¿Cómo lo toleraste?</h3>
+          <div class="mt-3 space-y-3">
+          <button type="button" class="opt-choice" data-single="tolerancia" data-value="buena" aria-pressed="false"><span class="opt-dot" aria-hidden="true"></span><span><strong class="block text-sm font-semibold">Lo toleré bien</strong></span></button>
+          <button type="button" class="opt-choice" data-single="tolerancia" data-value="leves" aria-pressed="false"><span class="opt-dot" aria-hidden="true"></span><span><strong class="block text-sm font-semibold">Tuve efectos secundarios leves</strong><span class="block text-xs text-muted">Náuseas o molestias digestivas manejables.</span></span></button>
+          <button type="button" class="opt-choice" data-single="tolerancia" data-value="efectos" aria-pressed="false"><span class="opt-dot" aria-hidden="true"></span><span><strong class="block text-sm font-semibold">Tuve efectos secundarios importantes o tuve que suspenderlo</strong></span></button>
+          </div>
+        </div>
+      </section>
+
+      <section data-step="condiciones" class="step-hidden" aria-labelledby="s-condiciones">
+        <p class="text-xs font-semibold uppercase tracking-wide text-primary-700">Antecedentes metabólicos</p>
+        <h2 id="s-condiciones" class="mt-2 text-2xl font-bold text-ink">¿Te han diagnosticado alguna de estas condiciones?</h2>
         <p class="mt-1 text-sm text-muted">Puedes seleccionar varias opciones.</p>
         <div class="mt-5 space-y-3">
-          <button type="button" class="opt-choice" data-multi="condiciones" data-value="resistencia a la insulina o prediabetes" aria-checked="false">
-            <span class="opt-dot opt-box" aria-hidden="true"></span>
-            <span class="text-sm font-medium">Resistencia a la insulina, prediabetes o diabetes tipo 2</span>
-          </button>
-          <button type="button" class="opt-choice" data-multi="condiciones" data-value="hipertensión arterial" aria-checked="false">
-            <span class="opt-dot opt-box" aria-hidden="true"></span>
-            <span class="text-sm font-medium">Hipertensión arterial</span>
-          </button>
-          <button type="button" class="opt-choice" data-multi="condiciones" data-value="dislipidemia (colesterol o triglicéridos altos)" aria-checked="false">
-            <span class="opt-dot opt-box" aria-hidden="true"></span>
-            <span class="text-sm font-medium">Colesterol o triglicéridos elevados (dislipidemia)</span>
-          </button>
-          <button type="button" class="opt-choice" data-multi="condiciones" data-value="apnea del sueño o hígado graso" aria-checked="false">
-            <span class="opt-dot opt-box" aria-hidden="true"></span>
-            <span class="text-sm font-medium">Apnea del sueño o hígado graso</span>
-          </button>
-          <button type="button" class="opt-choice" data-multi="condiciones" data-value="ninguna" aria-checked="false">
-            <span class="opt-dot opt-box" aria-hidden="true"></span>
-            <span class="text-sm font-medium">Ninguna de las anteriores</span>
-          </button>
+          <button type="button" class="opt-choice" data-multi="condiciones" data-value="diabetes tipo 2" aria-checked="false"><span class="opt-dot opt-box" aria-hidden="true"></span><span class="text-sm font-medium">Diabetes tipo 2</span></button>
+          <button type="button" class="opt-choice" data-multi="condiciones" data-value="prediabetes o resistencia a la insulina" aria-checked="false"><span class="opt-dot opt-box" aria-hidden="true"></span><span class="text-sm font-medium">Prediabetes o resistencia a la insulina</span></button>
+          <button type="button" class="opt-choice" data-multi="condiciones" data-value="hipertensión arterial" aria-checked="false"><span class="opt-dot opt-box" aria-hidden="true"></span><span class="text-sm font-medium">Hipertensión arterial</span></button>
+          <button type="button" class="opt-choice" data-multi="condiciones" data-value="dislipidemia (colesterol o triglicéridos altos)" aria-checked="false"><span class="opt-dot opt-box" aria-hidden="true"></span><span class="text-sm font-medium">Colesterol o triglicéridos altos (dislipidemia)</span></button>
+          <button type="button" class="opt-choice" data-multi="condiciones" data-value="hígado graso" aria-checked="false"><span class="opt-dot opt-box" aria-hidden="true"></span><span class="text-sm font-medium">Hígado graso</span></button>
+          <button type="button" class="opt-choice" data-multi="condiciones" data-value="síndrome de ovario poliquístico (SOP)" aria-checked="false"><span class="opt-dot opt-box" aria-hidden="true"></span><span class="text-sm font-medium">Síndrome de ovario poliquístico (SOP)</span></button>
+          <button type="button" class="opt-choice" data-multi="condiciones" data-value="apnea del sueño" aria-checked="false"><span class="opt-dot opt-box" aria-hidden="true"></span><span class="text-sm font-medium">Apnea del sueño</span></button>
+          <button type="button" class="opt-choice" data-multi="condiciones" data-value="ninguna" aria-checked="false"><span class="opt-dot opt-box" aria-hidden="true"></span><span class="text-sm font-medium">Ninguna de las anteriores</span></button>
         </div>
       </section>
 
-      <!-- Paso 5: Tamizaje de seguridad clínica -->
-      <section data-step="5" class="step-hidden" aria-labelledby="s5-h">
+      <section data-step="seguridad" class="step-hidden" aria-labelledby="s-seguridad">
         <p class="text-xs font-semibold uppercase tracking-wide text-primary-700">Tamizaje de seguridad clínica</p>
-        <h2 id="s5-h" class="mt-2 text-2xl font-bold text-ink">¿Aplica alguno de estos antecedentes en tu caso?</h2>
-        <p class="mt-1 text-sm text-muted">Esta verificación protege tu salud antes de considerar terapias GLP-1. Puedes marcar varias opciones.</p>
+        <h2 id="s-seguridad" class="mt-2 text-2xl font-bold text-ink">¿Aplica alguno de estos antecedentes en tu caso?</h2>
+        <p class="mt-1 text-sm text-muted">Esta verificación protege tu salud. Puedes marcar varias opciones.</p>
         <div class="mt-5 space-y-3">
-          <button type="button" class="opt-choice" data-multi="seguridad" data-value="embarazo o lactancia" aria-checked="false">
-            <span class="opt-dot opt-box" aria-hidden="true"></span>
-            <span class="text-sm font-medium">Embarazo actual, lactancia o planes de embarazo próximos</span>
-          </button>
-          <button type="button" class="opt-choice" data-multi="seguridad" data-value="antecedente de carcinoma medular de tiroides o MEN2" aria-checked="false">
-            <span class="opt-dot opt-box" aria-hidden="true"></span>
-            <span class="text-sm font-medium">Antecedente personal o familiar de carcinoma medular de tiroides o síndrome MEN2</span>
-          </button>
-          <button type="button" class="opt-choice" data-multi="seguridad" data-value="pancreatitis previa" aria-checked="false">
-            <span class="opt-dot opt-box" aria-hidden="true"></span>
-            <span class="text-sm font-medium">Antecedente de pancreatitis</span>
-          </button>
-          <button type="button" class="opt-choice" data-multi="seguridad" data-value="diabetes tipo 1" aria-checked="false">
-            <span class="opt-dot opt-box" aria-hidden="true"></span>
-            <span class="text-sm font-medium">Diabetes mellitus tipo 1</span>
-          </button>
-          <button type="button" class="opt-choice" data-multi="seguridad" data-value="trastorno de la conducta alimentaria activo" aria-checked="false">
-            <span class="opt-dot opt-box" aria-hidden="true"></span>
-            <span class="text-sm font-medium">Trastorno de la conducta alimentaria activo</span>
-          </button>
-          <button type="button" class="opt-choice" data-multi="seguridad" data-value="ninguna" aria-checked="false">
-            <span class="opt-dot opt-box" aria-hidden="true"></span>
-            <span class="text-sm font-medium">Ninguna de las anteriores</span>
-          </button>
+          <button type="button" class="opt-choice" data-multi="seguridad" data-value="antecedente personal o familiar de carcinoma medular de tiroides o MEN2" aria-checked="false"><span class="opt-dot opt-box" aria-hidden="true"></span><span class="text-sm font-medium">Antecedente personal o familiar de carcinoma medular de tiroides o síndrome MEN2</span></button>
+          <button type="button" class="opt-choice" data-multi="seguridad" data-value="pancreatitis previa" aria-checked="false"><span class="opt-dot opt-box" aria-hidden="true"></span><span class="text-sm font-medium">Pancreatitis previa</span></button>
+          <button type="button" class="opt-choice" data-multi="seguridad" data-value="enfermedad gastrointestinal severa o gastroparesia" aria-checked="false"><span class="opt-dot opt-box" aria-hidden="true"></span><span class="text-sm font-medium">Enfermedad gastrointestinal severa o gastroparesia</span></button>
+          <button type="button" class="opt-choice" data-multi="seguridad" data-value="diabetes tipo 1 o uso de insulina o sulfonilureas" aria-checked="false"><span class="opt-dot opt-box" aria-hidden="true"></span><span class="text-sm font-medium">Diabetes tipo 1, o uso de insulina o sulfonilureas</span></button>
+          <button type="button" class="opt-choice" data-multi="seguridad" data-value="embarazo o lactancia" aria-checked="false"><span class="opt-dot opt-box" aria-hidden="true"></span><span class="text-sm font-medium">Embarazo actual o lactancia</span></button>
+          <button type="button" class="opt-choice" data-multi="seguridad" data-value="ninguna" aria-checked="false"><span class="opt-dot opt-box" aria-hidden="true"></span><span class="text-sm font-medium">Ninguna de las anteriores</span></button>
         </div>
       </section>
 
-      <!-- Paso 6 -->
-      <section data-step="6" class="step-hidden" aria-labelledby="s6-h">
-        <p class="text-xs font-semibold uppercase tracking-wide text-primary-700">Exámenes de laboratorio</p>
-        <h2 id="s6-h" class="mt-2 text-2xl font-bold text-ink">¿Tienes exámenes metabólicos de los últimos 3 meses?</h2>
-        <p class="mt-1 text-sm text-muted">El médico suele revisar glucosa, HbA1c, perfil lipídico, hígado, riñón y tiroides.</p>
+      <section data-step="medicamentos" class="step-hidden" aria-labelledby="s-medicamentos">
+        <p class="text-xs font-semibold uppercase tracking-wide text-primary-700">Medicamentos y alergias</p>
+        <h2 id="s-medicamentos" class="mt-2 text-2xl font-bold text-ink">¿Tomas alguno de estos medicamentos?</h2>
+        <p class="mt-1 text-sm text-muted">Puedes seleccionar varios.</p>
         <div class="mt-5 space-y-3">
-          <button type="button" class="opt-choice" data-single="examenes" data-value="si" aria-pressed="false">
-            <span class="opt-dot" aria-hidden="true"></span>
-            <span class="text-sm font-medium">Sí, tengo resultados recientes para compartir en consulta</span>
-          </button>
-          <button type="button" class="opt-choice" data-single="examenes" data-value="panel" aria-pressed="false">
-            <span class="opt-dot" aria-hidden="true"></span>
-            <span class="text-sm font-medium">No tengo; me interesa conocer los paneles previos de Rogans</span>
-          </button>
-          <button type="button" class="opt-choice" data-single="examenes" data-value="indicar" aria-pressed="false">
-            <span class="opt-dot" aria-hidden="true"></span>
-            <span class="text-sm font-medium">Prefiero hablar primero con el médico y que me indique cuáles necesito</span>
-          </button>
+          <button type="button" class="opt-choice" data-multi="medicamentos" data-value="medicamentos para la diabetes" aria-checked="false"><span class="opt-dot opt-box" aria-hidden="true"></span><span class="text-sm font-medium">Medicamentos para la diabetes (distintos de insulina o sulfonilureas)</span></button>
+          <button type="button" class="opt-choice" data-multi="medicamentos" data-value="medicamentos para la presión arterial" aria-checked="false"><span class="opt-dot opt-box" aria-hidden="true"></span><span class="text-sm font-medium">Medicamentos para la presión arterial</span></button>
+          <button type="button" class="opt-choice" data-multi="medicamentos" data-value="medicamentos para el colesterol" aria-checked="false"><span class="opt-dot opt-box" aria-hidden="true"></span><span class="text-sm font-medium">Medicamentos para el colesterol</span></button>
+          <button type="button" class="opt-choice" data-multi="medicamentos" data-value="antidepresivos u otros medicamentos psiquiátricos" aria-checked="false"><span class="opt-dot opt-box" aria-hidden="true"></span><span class="text-sm font-medium">Antidepresivos u otros medicamentos psiquiátricos</span></button>
+          <button type="button" class="opt-choice" data-multi="medicamentos" data-value="anticonceptivos orales" aria-checked="false"><span class="opt-dot opt-box" aria-hidden="true"></span><span class="text-sm font-medium">Anticonceptivos orales</span></button>
+          <button type="button" class="opt-choice" data-multi="medicamentos" data-value="otros medicamentos" aria-checked="false"><span class="opt-dot opt-box" aria-hidden="true"></span><span class="text-sm font-medium">Otros medicamentos</span></button>
+          <button type="button" class="opt-choice" data-multi="medicamentos" data-value="ninguna" aria-checked="false"><span class="opt-dot opt-box" aria-hidden="true"></span><span class="text-sm font-medium">Ninguno</span></button>
+        </div>
+        <label for="eval-meds-text" class="mt-5 block text-sm font-semibold text-ink">¿Cuáles? Escríbelos si quieres (opcional)</label>
+        <textarea id="eval-meds-text" rows="2" class="field mt-2 w-full border border-line px-4 py-3 text-base" placeholder="Nombre del medicamento y dosis, si la conoces"></textarea>
+        <h3 class="mt-6 text-base font-semibold text-ink">¿Tienes alergia a algún medicamento?</h3>
+        <div class="mt-3 space-y-3">
+          <button type="button" class="opt-choice" data-single="alergias" data-value="no" aria-pressed="false"><span class="opt-dot" aria-hidden="true"></span><span><strong class="block text-sm font-semibold">No</strong></span></button>
+          <button type="button" class="opt-choice" data-single="alergias" data-value="si" aria-pressed="false"><span class="opt-dot" aria-hidden="true"></span><span><strong class="block text-sm font-semibold">Sí</strong></span></button>
+        </div>
+        <label for="eval-alergias-text" class="mt-4 block text-sm font-semibold text-ink">Si tienes alergias, ¿a cuáles? (opcional)</label>
+        <input id="eval-alergias-text" type="text" class="field mt-2 w-full min-h-[48px] border border-line px-4 py-3 text-base">
+      </section>
+
+      <section data-step="examenes" class="step-hidden" aria-labelledby="s-examenes">
+        <p class="text-xs font-semibold uppercase tracking-wide text-primary-700">Exámenes médicos</p>
+        <h2 id="s-examenes" class="mt-2 text-2xl font-bold text-ink">¿Tienes laboratorios recientes (menos de 3 meses)?</h2>
+        <div class="mt-5 space-y-3">
+          <button type="button" class="opt-choice" data-single="examenes" data-value="recientes" aria-pressed="false"><span class="opt-dot" aria-hidden="true"></span><span><strong class="block text-sm font-semibold">Sí, tengo laboratorios recientes</strong><span class="block text-xs text-muted">Puedes compartirlos con el médico durante la validación.</span></span></button>
+          <button type="button" class="opt-choice" data-single="examenes" data-value="panel" aria-pressed="false"><span class="opt-dot" aria-hidden="true"></span><span><strong class="block text-sm font-semibold">No; prefiero incluir el panel de exámenes médicos</strong><span class="block text-xs text-muted">Por solo $100.000 adicionales en el plan con exámenes ($1.090.000).</span></span></button>
+          <button type="button" class="opt-choice" data-single="examenes" data-value="medico" aria-pressed="false"><span class="opt-dot" aria-hidden="true"></span><span><strong class="block text-sm font-semibold">Prefiero que el médico me indique qué exámenes necesito</strong></span></button>
         </div>
       </section>
 
-      <!-- Paso 7 -->
-      <section data-step="7" class="step-hidden" aria-labelledby="s7-h">
-        <p class="text-xs font-semibold uppercase tracking-wide text-primary-700">Modalidad</p>
-        <h2 id="s7-h" class="mt-2 text-2xl font-bold text-ink">¿Cómo prefieres tu valoración médica?</h2>
-        <div class="mt-5 space-y-3">
-          <button type="button" class="opt-choice" data-single="modalidad" data-value="telemedicina" aria-pressed="false">
-            <span class="opt-dot" aria-hidden="true"></span>
-            <span><strong class="block text-sm font-semibold">Telemedicina (en línea)</strong><span class="block text-xs text-muted">Disponible desde cualquier ciudad de Colombia.</span></span>
-          </button>
-          <button type="button" class="opt-choice" data-single="modalidad" data-value="presencial" aria-pressed="false">
-            <span class="opt-dot" aria-hidden="true"></span>
-            <span><strong class="block text-sm font-semibold">Presencial en Bogotá</strong><span class="block text-xs text-muted">Autopista Norte # 106-71, Piso 4, Oficina 401.</span></span>
-          </button>
+      <section data-step="contacto" class="step-hidden" aria-labelledby="s-contacto">
+        <p class="text-xs font-semibold uppercase tracking-wide text-primary-700">Tus datos</p>
+        <h2 id="s-contacto" class="mt-2 text-2xl font-bold text-ink">¿A quién enviamos el resumen para el equipo médico?</h2>
+        <p class="mt-1 text-sm text-muted">Usamos estos datos para que el médico revise tu caso. En esta vista previa no se envía nada.</p>
+        <div class="mt-5 grid gap-4">
+          <div>
+            <label for="eval-nombre" class="block text-sm font-semibold text-ink">Nombre</label>
+            <input id="eval-nombre" type="text" autocomplete="name" class="field mt-2 w-full min-h-[48px] border border-line px-4 py-3 text-base">
+          </div>
+          <div>
+            <label for="eval-whatsapp" class="block text-sm font-semibold text-ink">WhatsApp</label>
+            <input id="eval-whatsapp" type="tel" autocomplete="tel" inputmode="tel" class="field mt-2 w-full min-h-[48px] border border-line px-4 py-3 text-base">
+          </div>
+          <div>
+            <label for="eval-ciudad" class="block text-sm font-semibold text-ink">Ciudad</label>
+            <input id="eval-ciudad" type="text" autocomplete="address-level2" class="field mt-2 w-full min-h-[48px] border border-line px-4 py-3 text-base">
+          </div>
+          <label class="flex min-h-[44px] items-start gap-3 text-sm text-muted">
+            <input id="eval-datos" type="checkbox" class="mt-1 h-5 w-5 accent-[#00a49b]">
+            <span>Autorizo a Rogans a tratar mis datos de salud para la evaluación médica, según la <a class="underline" href="https://rogansya.com/politica-privacidad/" rel="noopener">política de tratamiento de datos</a> (Ley 1581 de 2012).</span>
+          </label>
         </div>
       </section>
 
-      <!-- Error inline -->
       <p id="eval-error" role="alert" class="step-hidden mt-4 text-sm font-medium text-red-600"></p>
 
-      <!-- Navegación -->
       <div id="eval-nav" class="mt-6 flex items-center justify-between gap-3 border-t border-line pt-5">
         <button id="eval-prev" type="button" class="btn-ghost !min-h-[44px] !px-5">Atrás</button>
         <button id="eval-next" type="button" class="btn-primary !min-h-[44px] !px-6">Continuar</button>
       </div>
 
-      <!-- Pantalla de resultado -->
       <section id="eval-result" class="step-hidden" aria-live="polite">
         <span id="res-badge" class="inline-flex rounded-full bg-primary-50 px-3 py-1 text-xs font-semibold text-primary-700"></span>
         <h2 id="res-title" class="mt-3 text-2xl font-bold text-ink"></h2>
@@ -237,24 +231,33 @@
           <p id="res-bmi-val" class="text-3xl font-bold text-primary-700"></p>
         </div>
 
-        <div id="res-plan-box" class="mt-5 rounded-2xl bg-primary-50 p-5"></div>
+        <div id="res-body"></div>
 
         <div class="mt-6 flex flex-col gap-3 sm:flex-row">
-          <a id="res-wa-cta" href="https://wa.me/573209234629?text=Hola%2C%20complet%C3%A9%20la%20evaluaci%C3%B3n%20de%20control%20de%20peso%20en%20Rogans" rel="noopener" class="btn-primary flex-1" data-cta="eval-whatsapp">Agendar por WhatsApp</a>
+          <a id="res-wa-cta" href="https://wa.me/573209234629?text=Hola%2C%20complet%C3%A9%20el%20test%20m%C3%A9dico%20de%20control%20de%20peso%20en%20Rogans" rel="noopener" class="btn-primary flex-1" data-cta="eval-whatsapp">Agendar cita con el médico</a>
           <a id="res-secondary-cta" href="../" rel="noopener" class="btn-ghost">Ver más información</a>
         </div>
 
-        <div class="mt-5 flex items-center justify-between border-t border-line pt-4 text-xs text-muted">
-          <span>Evaluación orientativa · No constituye diagnóstico ni fórmula médica.</span>
-          <button id="eval-restart" type="button" class="font-semibold text-primary-700 underline">Volver a empezar</button>
+        <div class="mt-5 flex flex-wrap items-center justify-between gap-2 border-t border-line pt-4 text-xs text-muted">
+          <span>La pre-evaluación es orientativa. La prescripción siempre la emite y valida un médico de Rogans.</span>
+          <button id="eval-restart" type="button" class="inline-flex min-h-[44px] items-center font-semibold text-primary-700 underline">Volver a empezar</button>
         </div>
       </section>
     </div>
+
+    <section class="mt-8" aria-labelledby="h-faq-eval" data-eval-faq>
+      <h2 id="h-faq-eval" class="text-xl font-bold text-primary-950">Preguntas frecuentes sobre el test</h2>
+      <div class="mt-3 divide-y divide-line rounded-3xl border border-line bg-white px-4">
+        <details class="group py-2"><summary class="flex min-h-[44px] cursor-pointer list-none items-center justify-between gap-3 text-sm font-medium">¿Necesito una cita en vivo para comprar?<span class="text-primary-700 transition group-open:rotate-45" aria-hidden="true">+</span></summary><p class="mt-1 pb-1 text-sm text-muted">No. Al comprar, un médico de Rogans revisa y valida tus respuestas de forma asincrónica y puede ajustar el medicamento o la dosis antes del despacho.</p></details>
+        <details class="group py-2"><summary class="flex min-h-[44px] cursor-pointer list-none items-center justify-between gap-3 text-sm font-medium">¿Qué medicamentos usa el programa?<span class="text-primary-700 transition group-open:rotate-45" aria-hidden="true">+</span></summary><p class="mt-1 pb-1 text-sm text-muted">Semaglutida y tirzepatida, siempre bajo prescripción y validación de un médico de Rogans.</p></details>
+        <details class="group py-2"><summary class="flex min-h-[44px] cursor-pointer list-none items-center justify-between gap-3 text-sm font-medium">¿Cuánto cuesta el plan?<span class="text-primary-700 transition group-open:rotate-45" aria-hidden="true">+</span></summary><p class="mt-1 pb-1 text-sm text-muted">Plan Control de Peso: $990.000 COP el primer mes. Con exámenes médicos incluidos: $1.090.000 COP (panel de exámenes previos por solo $100.000 adicionales).</p></details>
+      </div>
+    </section>
   </main>
 
   <footer class="border-t border-line bg-white py-5 text-center text-xs text-muted">
     <div class="mx-auto max-w-3xl px-4">
-      Rogans S.A.S. · IPS habilitada en Bogotá · WhatsApp <a class="font-semibold text-primary-700 underline" href="https://wa.me/573209234629?text=Hola%2C%20necesito%20ayuda%20con%20la%20evaluaci%C3%B3n%20de%20control%20de%20peso">+57 320 923 4629</a>
+      Rogans S.A.S. · IPS habilitada en Bogotá · WhatsApp <a class="font-semibold text-primary-700 underline" href="https://wa.me/573209234629?text=Hola%2C%20necesito%20ayuda%20con%20el%20test%20m%C3%A9dico%20de%20control%20de%20peso">+57 320 923 4629</a>
     </div>
   </footer>
 

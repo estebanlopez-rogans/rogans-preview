@@ -15,44 +15,54 @@
   <header class="border-b border-line bg-white">
     <div class="mx-auto max-w-4xl flex items-center justify-between gap-3 px-4 h-14">
       <a href="../" class="flex items-center" aria-label="Volver a la landing"><img src="../assets/logo-header.svg" alt="Rogans Care" width="101" height="33" class="h-8 w-auto"></a>
-      <a href="../" class="text-sm font-semibold text-primary-700 hover:underline">← Volver a la vista previa</a>
+      <a href="../" class="inline-flex min-h-[44px] items-center text-sm font-semibold text-primary-700 hover:underline">← Volver a la vista previa</a>
     </div>
   </header>
 
   <main class="mx-auto max-w-4xl px-4 py-10">
     <p class="text-xs font-semibold uppercase tracking-wide text-primary-700">Uso interno · No indexable</p>
     <h1 class="mt-2 text-3xl font-bold text-ink">Checklist de validación antes de producción</h1>
-    <p class="mt-2 text-sm text-muted">
-      Esta vista previa (<code class="font-mono text-xs">embudo-peso-glp1</code>) usa únicamente precios y servicios ya publicados en <strong>rogansya.com</strong>. Antes de pasar a <code class="font-mono text-xs">RogansDev/rogans-wp</code> y publicar en vivo, el equipo debe validar los siguientes puntos:
-    </p>
+    <p class="mt-2 text-sm text-muted">Vista previa <code class="font-mono text-xs">embudo-peso-glp1</code>, actualizada el 19 de diciembre de 2026 con las indicaciones de Esteban: test médico ampliado, pre-evaluación con IA, validación médica asincrónica y compra directa del plan. Antes de pasar a <code class="font-mono text-xs">RogansDev/rogans-wp</code> el equipo debe validar:</p>
 
     <div class="mt-8 space-y-6">
       <section class="card">
         <h2 class="text-lg font-bold text-ink">1. Validación Comercial (William Cubides / Esteban)</h2>
         <ul class="mt-3 space-y-2 text-sm text-muted">
-          <li>• <strong>Precios y estructura de paquetes GLP-1:</strong> hoy no existen precios publicados de planes mensuales de semaglutida ni tirzepatida en <code class="font-mono text-xs">rogansya.com</code> ni en <code class="font-mono text-xs">rogans-wp</code>. Definir si se venderá como membresía mensual, paquete trimestral, o consulta + formulación externa (ej. Farminova).</li>
-          <li>• <strong>Homologación de precios de paneles de laboratorio:</strong> en <code class="font-mono text-xs">rogansya.com</code> actualmente el panel <a class="underline text-primary-700" href="https://rogansya.com/examenes-medicos/tirzepatida/" rel="noopener">(GLP-1) Tirzepatida (11 pruebas)</a> figura en <strong>$135.800 COP</strong>, mientras que el panel <a class="underline text-primary-700" href="https://rogansya.com/examenes-medicos/semaglutida/" rel="noopener">Semaglutida (10 pruebas)</a> figura en <strong>$250.000 COP</strong>. Confirmar si ambos precios son vigentes o si debe unificarse la tarifa.</li>
-          <li>• <strong>Precio de consulta inicial y nutrición:</strong> la landing muestra la tarifa vigente de Medicina General (<strong>$79.000 COP</strong>, regular $110.000 COP). Confirmar si la valoración de control de peso usará esa tarifa, Medicina Interna o un paquete con Nutrición.</li>
-          <li>• <strong>Integración Odoo / UTM / WooCommerce:</strong> definir formulario de captura o flujo de pago directo antes de migrar a WordPress.</li>
+          <li>• <strong>Precios definidos por Esteban:</strong> Plan Control de Peso (primer mes) <strong>$990.000 COP</strong>; Plan Control de Peso + Exámenes Médicos incluidos (primer mes) <strong>$1.090.000 COP</strong> (panel de exámenes previos por solo $100.000 adicionales). Confirmar qué incluye exactamente cada plan en meses siguientes, envío, controles y seguimiento.</li>
+          <li>• <strong>SKUs / IDs de WooCommerce pendientes:</strong> crear los productos del plan de $990.000 y del plan de $1.090.000 y conectar el checkout. Hoy el botón «Comprar el plan» abre WhatsApp con el plan, la fórmula sugerida y el resumen del test precargados.</li>
+          <li>• <strong>Opciones secundarias:</strong> cita con el médico $79.000 COP (promocional, regular $110.000) y compra solo de exámenes: panel Tirzepatida $135.800 COP / panel Semaglutida $250.000 COP (publicados en rogansya.com). Confirmar si ambos precios de paneles siguen vigentes.</li>
+          <li>• <strong>Integración Odoo / UTM:</strong> definir a dónde llegan los datos del test y del contacto antes de migrar a WordPress.</li>
+          <li>• <strong>Política de reembolso</strong> si tras la revisión asincrónica el médico no formula el tratamiento (en el embudo capilar se ofrece reembolso del 100 %). Definir si aplica igual aquí.</li>
         </ul>
       </section>
 
       <section class="card">
         <h2 class="text-lg font-bold text-ink">2. Validación Médica (Dirección Médica Rogans)</h2>
         <ul class="mt-3 space-y-2 text-sm text-muted">
-          <li>• <strong>Criterios de elegibilidad por IMC:</strong> confirmar los umbrales orientativos usados en el cuestionario (IMC ≥ 30 o IMC ≥ 27 con comorbilidades) y las comorbilidades incluidas.</li>
-          <li>• <strong>Tamizaje de contraindicaciones (Paso 5):</strong> validar la lista de banderas rojas (embarazo/lactancia, carcinoma medular de tiroides / MEN2, pancreatitis, diabetes tipo 1, TCA activo) y si se deben añadir otras (ej. insuficiencia renal/hepática severa, gastroparesia).</li>
-          <li>• <strong>Equipo médico mostrado:</strong> actualmente se listan Ana María Romero (Médica General), Paula Pinilla (Nutricionista) y Diana Córdoba (Psicóloga), tomadas de <code class="font-mono text-xs">rogansya.com/nutricion/</code>. Confirmar qué médicos (incluyendo Medicina Interna / Endocrinología) liderarán el programa GLP-1.</li>
-          <li>• <strong>Protocolo de exámenes obligatorios:</strong> confirmar si los exámenes son requisito obligatorio previo a la primera consulta o posteriores a la orden médica.</li>
+          <li>• <strong>Flujo asincrónico asistido por IA:</strong> confirmar que la pre-evaluación con IA solo <em>propone</em> la fórmula y que la prescripción siempre la emite y valida un médico habilitado de Rogans antes del despacho. Definir plazo de revisión (en el embudo capilar: 24–48 horas hábiles).</li>
+          <li>• <strong>Reglas de sugerencia Semaglutida vs Tirzepatida</strong> usadas en el prototipo: se sugiere tirzepatida si ya la usó y la toleró, si tuvo efectos importantes con semaglutida, si IMC ≥ 35, si su meta es bajar más de 10 kg o si reporta diabetes tipo 2 / resistencia a la insulina; en los demás casos, semaglutida. Si tuvo efectos importantes con tirzepatida, se sugiere semaglutida. Deben ser aprobadas o reemplazadas por el protocolo médico.</li>
+          <li>• <strong>Criterios de elegibilidad por IMC:</strong> compra directa habilitada con IMC ≥ 30, o IMC ≥ 27 con al menos una condición asociada. IMC 27–29,9 sin condiciones: se deriva a cita médica. IMC &lt; 27: se deriva a Nutrición o cita médica.</li>
+          <li>• <strong>Banderas rojas que bloquean la compra:</strong> menor de 18 años, embarazo/lactancia/planes de embarazo, carcinoma medular de tiroides o MEN2 (personal o familiar), pancreatitis previa, enfermedad gastrointestinal severa o gastroparesia, diabetes tipo 1 o uso de insulina/sulfonilureas. Validar la lista y si se agregan otras.</li>
+          <li>• <strong>Contenido del test (10 preguntas):</strong> meta, estatura y peso, edad, sexo biológico y embarazo/lactancia, experiencia previa con GLP-1 y tolerancia, condiciones metabólicas, contraindicaciones, medicamentos y alergias, exámenes, datos de contacto.</li>
+          <li>• <strong>Equipo médico mostrado:</strong> Ana María Romero (Médica General), Paula Pinilla (Nutricionista) y Diana Córdoba (Psicóloga), de rogansya.com/nutricion/. Confirmar qué médicos validarán los casos del programa.</li>
         </ul>
       </section>
 
       <section class="card">
         <h2 class="text-lg font-bold text-ink">3. Validación Legal y Regulatoria (Legal / Nicol)</h2>
         <ul class="mt-3 space-y-2 text-sm text-muted">
-          <li>• <strong>Publicidad de medicamentos de venta bajo fórmula médica (INVIMA / Decreto 677 de 1995 y normativa vigente):</strong> validar cómo pueden nombrarse <em>semaglutida</em> y <em>tirzepatida</em> en pauta y landing pública en Colombia sin infringir restricciones de publicidad directa al consumidor de medicamentos con prescripción.</li>
-          <li>• <strong>Disponibilidad y registro sanitario INVIMA:</strong> confirmar registro sanitario vigente de las presentaciones comerciales o magistrales que eventualmente se formulen.</li>
-          <li>• <strong>Consentimiento informado y telemedicina:</strong> revisar textos de advertencia, política de datos sensibles de salud (Ley 1581 de 2012) y condiciones de reembolso en caso de no elegibilidad médica.</li>
+          <li>• <strong>Publicidad de medicamentos de venta bajo fórmula médica (INVIMA):</strong> validar si se pueden nombrar «semaglutida» y «tirzepatida» y ofrecer la compra del plan en una landing pública.</li>
+          <li>• <strong>Teleconsulta asincrónica y prescripción:</strong> validar el encuadre de la revisión médica asincrónica (en el embudo capilar se cita la Resolución 1644 de 2026, arts. 18.2 y 20) y el uso de IA como apoyo, dejando claro que no reemplaza al médico.</li>
+          <li>• <strong>Registro sanitario</strong> de las presentaciones de semaglutida y tirzepatida que se despachen.</li>
+          <li>• <strong>Datos sensibles de salud (Ley 1581 de 2012):</strong> consentimiento del test, tratamiento de datos por herramientas de IA y conservación.</li>
+        </ul>
+      </section>
+
+      <section class="card">
+        <h2 class="text-lg font-bold text-ink">4. Testimonios y reseñas</h2>
+        <ul class="mt-3 space-y-2 text-sm text-muted">
+          <li>• Se usan credenciales reales replicadas de embudo-capilar-v2: 4,8 ★ y 331 reseñas verificadas en Google de Clínica Rogans, «+5 años de experiencia», IPS habilitada (Resolución 3100) y los testimonios de pacientes publicados en rogansya.com/testimonios (David Vera, Irma Cortez, Edgar Muñoz), presentados como testimonios de pacientes de Rogans IPS, no como resultados de pérdida de peso.</li>
+          <li>• <strong>Pendiente:</strong> reemplazarlos por testimonios verificados de pacientes del programa de control de peso cuando existan y estén aprobados por el área médica y Legal.</li>
         </ul>
       </section>
     </div>
