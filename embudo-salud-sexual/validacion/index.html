@@ -25,7 +25,7 @@
       </a>
       <div class="flex items-center gap-3">
         <a href="../" class="text-sm font-medium text-muted hover:text-ink min-h-[44px] inline-flex items-center">Ver landing</a>
-        <a href="../evaluacion/#q/motivo" class="btn-accent !px-4 !py-2 !text-sm min-h-[44px]">Probar evaluación</a>
+        <a href="../evaluacion/#q/edad" class="btn-accent !px-4 !py-2 !text-sm min-h-[44px]">Probar evaluación</a>
       </div>
     </div>
   </header>
@@ -34,52 +34,53 @@
     <div>
       <p class="text-xs font-semibold uppercase tracking-wide text-primary-700">Revisión interna antes de pasar a rogans-wp</p>
       <h1 class="mt-2 text-3xl font-bold text-ink">Checklist de validación · Embudo Salud Sexual</h1>
-      <p class="mt-2 text-sm text-muted">Las pantallas visibles de la landing y la evaluación no muestran etiquetas internas. Aquí se documenta qué viene de datos reales de <code>rogansya.com</code> / <code>RogansDev/rogans-wp</code> y qué requiere aprobación explícita de Esteban, William (Marketing), Área Médica y Legal/INVIMA antes de llevarlo a producción.</p>
+      <p class="mt-2 text-sm text-muted">Versión del 19-dic-2026 con el flujo asincrónico pedido por Esteban: test médico completo → fórmula sugerida → compra por la web → revisión médica asincrónica antes del despacho. Las pantallas visibles de la landing y del test no muestran etiquetas internas. Aquí se documenta qué viene de datos reales de <code>rogansya.com</code> / <code>RogansDev/rogans-wp</code> y qué requiere aprobación de Esteban, William (Marketing), Área Médica/Urología y Legal/INVIMA.</p>
     </div>
 
-    <!-- PARTE A -->
     <section class="card bg-surface space-y-4">
-      <h2 class="text-xl font-bold text-ink">Parte A · Datos reales verificados en rogansya.com y rogans-wp</h2>
+      <h2 class="text-xl font-bold text-ink">Parte A · Datos reales verificados (19-dic-2026)</h2>
       <ul class="space-y-2 text-sm text-muted">
-        <li>• <strong>Valoración Médica en Salud Sexual:</strong> <code>$60.000 COP</code> (variación WooCommerce <code>12256</code>, presencial o telemedicina, no redimible en productos, exámenes ni tratamientos). Fuente: <code>page-rendimiento-sexual-masculino.php</code>.</li>
-        <li>• <strong>Fórmulas magistrales Disfunción Eréctil (Cat. 17 WooCommerce):</strong> <code>Rogans 101</code> (tadalafil 5 mg + vit. D3, ID 14556), <code>Rogans 102</code> (8 mg, ID 14560), <code>Rogans 103</code> (16 mg, ID 14554), <code>Rogans 104</code> (20 mg, ID 14551) — todas a <strong>$350.000 COP</strong>, con imágenes reales descargadas en local.</li>
-        <li>• <strong>Productos Eyaculación Precoz (Cat. 17 WooCommerce):</strong> <code>Rogans 120</code> (spray retardante lidocaína 2,5 %, 60 ml, ID 14537, <strong>$80.000 COP</strong>), <code>Rogans 121</code> (lidocaína 6 %, 60 ml, ID 14542, <strong>$130.000 COP</strong>), y <code>Kit Eyaculación Precoz</code> (ID 213, <strong>$180.000 COP</strong>, antes $250.000).</li>
-        <li>• <strong>Paneles de laboratorio reales (WooCommerce):</strong> Disfunción Eréctil Iniciales (ID 13251, <strong>$79.800</strong>), Iniciales 45+ (ID 13249, <strong>$107.800</strong>), Complementarios (ID 13253, <strong>$76.300</strong>).</li>
-        <li>• <strong>Planes integrales 3 y 6 meses:</strong> Estructura real de <code>rogans_dsm_planes()</code> en <code>inc/rsm-diagnostico.php</code> (tratamiento personalizado + 2/4 controles médicos + exámenes + psicología opcional 2/4 citas).</li>
-        <li>• <strong>Cifras y respaldo IPS:</strong> <code>+7.000 personas atendidas</code>, <code>+590 pacientes extranjeros</code>, IPS habilitada en Bogotá (Autopista Norte # 106-71, Piso 4, Of. 401), NIT 901502763-4, WhatsApp <code>+57 320 923 4629</code>.</li>
-        <li>• <strong>Equipo médico real:</strong> Rawdy Reales, Diana Córdoba, Maria Paula Bohorquez, Laura Sofia Buitrago y Tatiana Calonje (tomados de <code>rogansya.com/especialistas/</code>).</li>
+        <li>• <strong>Fórmulas magistrales Disfunción Eréctil (WooCommerce, $350.000 COP c/u, en stock):</strong> <a class="underline" href="https://rogansya.com/producto/rogans-101/" target="_blank" rel="noopener">Rogans 101</a> (ID 14556, tadalafil 5 mg), <a class="underline" href="https://rogansya.com/producto/rogans-102/" target="_blank" rel="noopener">Rogans 102</a> (ID 14560, 8 mg), <a class="underline" href="https://rogansya.com/producto/rogans-103/" target="_blank" rel="noopener">Rogans 103</a> (ID 14554, 16 mg), <a class="underline" href="https://rogansya.com/producto/rogans-104/" target="_blank" rel="noopener">Rogans 104</a> (ID 14551, 20 mg).</li>
+        <li>• <strong>Eyaculación precoz (en stock):</strong> <a class="underline" href="https://rogansya.com/producto/eyaculacion-precoz/" target="_blank" rel="noopener">Kit Eyaculación Precoz</a> (ID 213, $180.000, antes $250.000), <a class="underline" href="https://rogansya.com/producto/rogans-120/" target="_blank" rel="noopener">Rogans 120</a> (ID 14537, lidocaína 2,5 %, $80.000), <a class="underline" href="https://rogansya.com/producto/rogans-121/" target="_blank" rel="noopener">Rogans 121</a> (ID 14542, lidocaína 6 %, $130.000).</li>
+        <li>• <strong>Exámenes:</strong> <a class="underline" href="https://rogansya.com/producto/disfuncion-erectil-iniciales/" target="_blank" rel="noopener">Panel DE Iniciales</a> (ID 13251, $79.800), <a class="underline" href="https://rogansya.com/producto/disfuncion-erectil-iniciales-45/" target="_blank" rel="noopener">Iniciales 45+</a> (ID 13249, $107.800), <a class="underline" href="https://rogansya.com/producto/disfuncion-erectil-complementarios/" target="_blank" rel="noopener">Complementarios</a> (ID 13253, $76.300).</li>
+        <li>• <strong>Valoración médica en salud sexual:</strong> $60.000 COP, variación 12256 del producto «Citas Medicas» (12053). Enlace web usado: <a class="underline" href="https://rogansya.com/producto/citas-medicas/?attribute_tipo-de-cita=Valoraci%C3%B3n+Salud+Sexual" target="_blank" rel="noopener">producto citas-medicas con la variación preseleccionada</a> (HTTP 200). La página <a class="underline" href="https://rogansya.com/rendimiento-sexual-masculino/" target="_blank" rel="noopener">/rendimiento-sexual-masculino/</a> abre el agendamiento en un panel lateral (HTTP 200).</li>
+        <li>• <strong>Enlaces <code>?add-to-cart=</code>:</strong> el servidor respondió HTTP 429 a las peticiones automáticas desde este entorno (límite de LiteSpeed/Hostinger), por eso los CTA usan las páginas de producto, que responden HTTP 200. Conviene probar <code>/?add-to-cart=&lt;ID&gt;</code> desde un navegador normal antes de usarlo.</li>
+        <li>• <strong>Credenciales:</strong> Rogans S.A.S., NIT 901502763-4; IPS habilitada por la Secretaría Distrital de Salud de Bogotá, vigilada por Supersalud (Resolución 3100); registro INVIMA y certificación INVIMA en BPE; sede Autopista Norte # 106-71, Piso 4, Of. 401. Reseñas de Google 4,8 (331 reseñas) tomadas del bloque ya publicado en <code>embudo-capilar-v2</code>. Cifras +7.000 personas atendidas y +590 pacientes extranjeros de la landing de rendimiento sexual.</li>
+        <li>• <strong>Equipo médico mostrado:</strong> Rawdy Reales, Diana Córdoba, Maria Paula Bohorquez, Laura Sofia Buitrago y Tatiana Calonje (de <code>rogansya.com/especialistas/</code>).</li>
       </ul>
     </section>
 
-    <!-- PARTE B -->
     <section class="space-y-6">
-      <h2 class="text-xl font-bold text-ink">Parte B · Pendientes de aprobación antes de producción</h2>
+      <h2 class="text-xl font-bold text-ink">Parte B · Pendientes de aprobación</h2>
 
       <article class="card bg-white space-y-2">
-        <h3 class="text-base font-bold text-ink">1. Legal / INVIMA / Políticas de Google Ads (crítico)</h3>
+        <h3 class="text-base font-bold text-ink">1. Área Médica / Urología</h3>
         <ul class="space-y-2 text-sm text-muted">
-          <li>• <strong>Mención de principios activos (tadalafil / lidocaína) y SKUs:</strong> En <code>page-rendimiento-sexual-masculino.php</code> se documentó (13 oct 2026) que Google Ads rechaza pauta si la landing nombra medicamentos, dosis o "pastillas". Definir con Legal y William si esta landing irá a <strong>tráfico orgánico / Meta / WhatsApp</strong> (manteniendo productos Rogans 101–104 y 120–121 visibles) o si se requiere una variante <strong>Google Ads-safe</strong> que oculte nombres de principios activos y muestre solo "Valoración médica ($60.000) + tratamiento definido en consulta".</li>
-          <li>• <strong>Publicidad de fórmulas magistrales bajo prescripción:</strong> Validar con Legal/Nicol la redacción de los descargos de responsabilidad y el texto sobre elaboración bajo certificación INVIMA BPE.</li>
-          <li>• <strong>Tratamiento de datos sensibles de salud (Ley 1581):</strong> Al llevarlo a producción con envío de leads a Odoo o WhatsApp, incluir checkbox explícito de autorización de datos sensibles de salud.</li>
+          <li>• <strong>Reglas de fórmula sugerida (prototipo):</strong> DE se puntúa con frecuencia + intensidad + patrón con menos erecciones matutinas + respuesta previa parcial/nula; 0–1 → Rogans 101, 2–3 → Rogans 102, 4–5 → Rogans 103, 6+ → Rogans 104. EP: severa (antes de penetrar, &lt; 1 min, muy difícil controlar o casi siempre) → Kit Eyaculación Precoz; leve → Rogans 120; moderada → Rogans 121. Ambas → una fórmula oral + una opción de EP. Validar o reemplazar esta matriz.</li>
+          <li>• <strong>Banderas rojas que bloquean la compra directa:</strong> nitratos o poppers, hipotensión severa, evento cardíaco/ACV reciente o indicación de evitar actividad sexual, enfermedad grave de hígado o riñón, priapismo previo, Peyronie, y dolor de pecho o falta de aire con actividad moderada. Además, menores de 18 años. Confirmar la lista y si alguna debe permitir compra de tópicos.</li>
+          <li>• <strong>Kit Eyaculación Precoz (ID 213):</strong> la ficha no detalla su contenido; confirmar qué incluye antes de presentarlo como opción principal.</li>
+          <li>• <strong>Revisión asincrónica:</strong> confirmar que el equipo médico hará la revisión del cuestionario antes del despacho para salud sexual, el plazo y el canal de contacto con el paciente. Definir qué pasa si el médico no formula (en capilar se ofrece reembolso del 100 %; no se incluyó aquí para salud sexual).</li>
+          <li>• <strong>Paneles sugeridos:</strong> Iniciales 45+ para 45 años o más; Iniciales en otros casos; Complementarios como opción adicional. Validar.</li>
         </ul>
       </article>
 
       <article class="card bg-white space-y-2">
-        <h3 class="text-base font-bold text-ink">2. Área Médica / Urología</h3>
+        <h3 class="text-base font-bold text-ink">2. Legal / INVIMA</h3>
         <ul class="space-y-2 text-sm text-muted">
-          <li>• <strong>Validación del tamizaje de seguridad:</strong> Revisar las 5 banderas rojas (nitratos, evento cardiovascular reciente, hipertensión no controlada, dolor torácico al esfuerzo, priapismo/curvatura) y confirmar si debe agregarse alguna contraindicación adicional (p. ej. uso de alfabloqueadores o retinopatía pigmentaria).</li>
-          <li>• <strong>Urólogo titular de la unidad:</strong> Confirmar nombre, registro médico y fotografía aprobada del urólogo especialista para mostrarlo destacado junto al equipo multidisciplinario (igual que el pendiente abierto en <code>page-rendimiento-sexual-masculino.php</code>).</li>
-          <li>• <strong>Flujo de compra de Rogans 101–104:</strong> Confirmar si para salud sexual se exige siempre consulta previa en vivo ($60.000) o si se habilitará revisión médica asincrónica post-pago como en el embudo capilar.</li>
+          <li>• <strong>Venta web de fórmulas de prescripción con revisión asincrónica:</strong> validar el modelo para salud sexual y la mención de teleconsulta asincrónica (en capilar se cita la Resolución 1644 de 2026; aquí no se cita).</li>
+          <li>• <strong>Publicidad de medicamentos:</strong> la landing nombra Rogans 101–104 y 120/121 con sus concentraciones. Google Ads rechazó anuncios que nombran medicamentos en la landing de rendimiento sexual; definir canal (orgánico/Meta) o versión sin principios activos.</li>
+          <li>• <strong>Datos sensibles de salud (Ley 1581):</strong> el test pide nombre, correo/teléfono y ciudad con casilla de autorización. En producción hay que definir dónde se guardan y cómo llegan al médico y a Odoo.</li>
+          <li>• <strong>Credenciales:</strong> validar el uso de «Rogans Care IPS», la calificación de Google y las cifras de pacientes.</li>
         </ul>
       </article>
 
       <article class="card bg-white space-y-2">
         <h3 class="text-base font-bold text-ink">3. Comercial / Marketing (Esteban y William)</h3>
         <ul class="space-y-2 text-sm text-muted">
-          <li>• <strong>Precios de paquetes integrales a 3 y 6 meses:</strong> Definir precios oficiales y SKUs de WooCommerce para los planes de 3 y 6 meses (DE, EP y combinado) si se quieren mostrar con precio cerrado en la landing.</li>
-          <li>• <strong>Consistencia de precio del Spray Retardante:</strong> En WooCommerce <code>Rogans 120</code> cuesta $80.000 y <code>Rogans 121</code> cuesta $130.000, mientras que en el archivo antiguo <code>diagnostico-sexual-api.php</code> figuraba un spray a $95.000. En esta vista previa se usaron los precios vigentes de WooCommerce ($80.000 / $130.000 / Kit $180.000).</li>
-          <li>• <strong>Días de agenda de salud sexual:</strong> Confirmar si la agenda en vivo abre de martes a viernes o solo jueves (discrepancia documentada en <code>page-rendimiento-sexual-masculino.php</code>).</li>
-          <li>• <strong>Slug final y tracking en <code>rogans-wp</code>:</strong> Definir URL final (ej. <code>/tratamiento-salud-sexual/</code> o actualizar <code>/rendimiento-sexual-masculino/</code>), eventos GTM/GA4 y mapeo de UTMs hacia Odoo.</li>
+          <li>• <strong>Jerarquía aplicada:</strong> prioridad 1 = comprar el tratamiento sugerido o los exámenes por la web; prioridad 2 = pagar y agendar primero la consulta de $60.000 por la web. WhatsApp queda solo como dato de soporte en el pie de página.</li>
+          <li>• <strong>Checkout:</strong> la vista previa enlaza a las páginas de producto de rogansya.com; no hay checkout propio. Definir si en producción se usará <code>add-to-cart</code> directo o un checkout del embudo.</li>
+          <li>• <strong>Precios de planes 3 y 6 meses</strong> siguen sin precio cerrado en WooCommerce.</li>
+          <li>• <strong>Slug final y tracking</strong> (GTM/GA4, UTMs hacia Odoo) por definir.</li>
         </ul>
       </article>
     </section>
