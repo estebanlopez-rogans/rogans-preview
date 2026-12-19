@@ -21,7 +21,7 @@ Ver: https://estebanlopez-rogans.github.io/rogans-preview/embudo-capilar-v2/
 
 ## Qué cambió frente a v1
 
-Ver el informe de la entrega. En corto: landing completa antes del cuestionario, página de gracias propia, atribución UTM/ttclid, payload simulado para Odoo, tipografía Poppins propia (sin Google Fonts), páginas separadas, marcadores amarillos por área (MÉD / LEGAL / COM), datos reales de rogansya.com (equipo médico, testimonios, legal, envíos, consulta, medios de pago) verificados el 11-dic-2026; Shampoo Renew y Kit Advanced fuera por falta de stock.
+Ver el informe de la entrega. En corto: landing completa antes del cuestionario, página de gracias propia, atribución UTM/ttclid, payload simulado para Odoo, tipografía Poppins propia (sin Google Fonts), páginas separadas, marcadores amarillos por área (retirados de las pantallas visibles el 19-dic-2026; el checklist sigue en /validacion/), datos reales de rogansya.com (equipo médico, testimonios, legal, envíos, consulta, medios de pago) verificados el 11-dic-2026; Shampoo Renew y Kit Advanced fuera por falta de stock.
 
 ## Datos reales de rogansya.com (parte A de /validacion/)
 

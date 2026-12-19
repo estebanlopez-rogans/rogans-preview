@@ -15,29 +15,12 @@
   var fmt = function (n) { return "$" + Math.round(n).toLocaleString("es-CO").replace(/,/g, "."); };
   var esc = function (s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); };
   // Áreas de validación: med = área médica, legal = Legal, com = Comercial.
-  var AREA = {
-    "Cifra por validar": "legal", "Comercial debe unificar el precio: $50.000 redimibles o gratis": "com",
-    "Condiciones de garantía por definir con Legal": "legal", "Condiciones de garantía por definir — propuesta: 180 días con adherencia": "legal",
-    "Consentimiento informado por Legal / área médica": "legal", "Criterios de no apto pendientes de validación del área médica": "med",
-    "Ilustraciones esquemáticas — validar área médica": "med", "Tarifas y tiempos por ciudad por confirmar": "com",
-    "Testimonios de ejemplo — reemplazar por testimonios reales con autorización": "legal", "Texto final por Legal": "legal", "X": "legal",
-    "condiciones de financiación por confirmar": "com", "condiciones de suscripción por definir": "legal", "condiciones por confirmar": "com",
-    "condiciones por definir con Legal": "legal", "condiciones por definir": "legal", "mecanismo de reserva por confirmar con Bold/Addi": "legal",
-    "nombres y registro por validar": "med", "pendiente validación del área médica": "med", "plazo por validar: ¿horas hábiles?": "med",
-    "tiempos de entrega por confirmar": "com",
-    "cobertura si el médico no formula: validar con Legal": "legal", "reuso de estas imágenes de pacientes en el embudo: confirmar autorización con Legal": "legal",
-    "registro médico de cada profesional: no está publicado en rogansya.com": "med", "texto propio del flujo de pago como reserva: validar con Legal": "legal",
-    "consentimiento de teleconsulta asíncrona: texto nuevo, validar con Legal / área médica": "legal", "garantía de resultados del plan de cápsulas: no existe en rogansya.com": "legal",
-    "redacción sobre la Resolución 1644 de 2026: validar con Legal / área médica": "legal", "envío discreto: no está publicado en rogansya.com": "com",
-    "valoración asincrónica incluida en el precio: confirmar con Comercial": "com"
-  };
-  var PH = function (t, a) { return '<span class="ph" data-a="' + (a || AREA[t] || "legal") + '">[' + t + "]</span>"; };
-  var PRICE_TBD = '<span class="ph" data-a="com">Precio por confirmar</span>'; // solo suscripción mensual (no existe en rogansya.com)
   var URL_TYC = "https://rogansya.com/terminos-y-condiciones-generales/", URL_PRIV = "https://rogansya.com/politica-privacidad/", URL_FIN = "https://rogansya.com/financiamiento/", URL_DEV = "https://rogansya.com/politica-de-devoluciones-y-reembolsos/";
   var CHECK = '<svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M3 7.2 5.8 10 11 4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 
   var KEY = "rogans-embudo-capilar-v2";
   var state = load() || { answers: {}, cart: null, order: null, events: [] };
+  if (state.recMode !== "suscripcion") state.recMode = "unica";
   if (!state.events) state.events = [];
   function save() { try { sessionStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
   function load() { try { return JSON.parse(sessionStorage.getItem(KEY)); } catch (e) { return null; } }
@@ -146,11 +129,11 @@
   }
   // ---------- Kits publicados en rogansya.com/alopecia-rogans/ (confirmados por Esteban, 19-dic-2026) ----------
   var KITS = {
-    basico: { name: "Kit Capilar Básico", price: 190000, months: 0, monthly: 0, img: "tonico-rogans",
+    basico: { name: "Kit Capilar Básico", price: 190000, sub: 171000, months: 0, monthly: 0, img: "tonico-rogans",
       items: ["Tónico Capilar Rogans Tonic", "Shampoo Anticaída o Anticanas", "Dermaroller", "Valoración médica", "Seguimiento médico"] },
-    casa3: { name: "Kit en Casa 3 Meses", price: 520000, months: 3, monthly: 173333, img: "tonico-56",
+    casa3: { name: "Kit en Casa 3 Meses", price: 520000, months: 3, monthly: 173333, subMonthly: 156000, img: "tonico-56",
       items: ["Tópico Rogans 56 o 55", "Cápsulas", "Shampoo Anticaída o Anticanas", "Dermaroller", "Valoración médica", "Seguimiento médico"] },
-    casa6: { name: "Kit en Casa 6 Meses", price: 710000, months: 6, monthly: 118333, img: "tonico-56",
+    casa6: { name: "Kit en Casa 6 Meses", price: 710000, months: 6, monthly: 118333, subMonthly: 106500, img: "tonico-56",
       items: ["Tópico Rogans 56 o 55", "Cápsulas", "Shampoo Anticaída o Anticanas", "Dermaroller", "2UN Tónico Capilar", "Valoración médica", "Seguimiento médico"] }
   };
   function kitOf(planId, months) { if (planId === "prev") return KITS.basico; return months === 3 ? KITS.casa3 : KITS.casa6; }
@@ -158,6 +141,11 @@
   function cartKit() { var c = state.cart; return kitOf(c.plan, c.months); }
   function kitSub(k) { return k.months ? k.months + " meses · " + fmt(k.monthly) + "/mes" : "Kit de uso diario"; }
   function planTotal(id, months) { return kitOf(id, months).price; }
+  // Suscripción mensual: 10 % de descuento frente al pago único (definido por Esteban, 19-dic-2026)
+  function subMonthly(k) { return k.subMonthly || k.sub; }
+  function subTotal(k) { return subMonthly(k) * (k.months || 1); }
+  function subSaving(k) { return k.price - subTotal(k); }
+  function subPeriod(k) { return k.months ? fmt(subTotal(k)) + " por " + k.months + " meses" : "al mes"; }
   function planRx(id) { return PLANS[id].items.some(function (i) { return P[i].rx; }); }
 
   // ---------- piezas comunes ----------
@@ -169,27 +157,27 @@
       ["🛡️", "Vigilada por Supersalud", "Habilitada por la Secretaría Distrital de Salud de Bogotá"]
     ];
     return '<section aria-label="Por qué confiar en Rogans" class="mt-8 rounded-3xl bg-primary-50 p-5"><ul class="grid gap-4 ' + (compact ? "sm:grid-cols-2" : "sm:grid-cols-2 lg:grid-cols-4") + '">' +
-      items.map(function (i) { return '<li class="flex gap-3"><span class="text-xl" aria-hidden="true">' + i[0] + '</span><div><p class="text-sm font-semibold text-primary-950">' + i[1] + '</p><p class="text-xs text-slate-600">' + i[2] + "</p></div></li>"; }).join("") +
+      items.map(function (i) { return '<li class="flex gap-3"><span class="text-xl" aria-hidden="true">' + i[0] + '</span><div><p class="text-sm font-semibold text-primary-950">' + i[1] + '</p><p class="text-xs text-muted">' + i[2] + "</p></div></li>"; }).join("") +
       "</ul></section>";
   }
   function testimonials(n) {
     var t = [["David Vera", "david-vera"], ["Irma Cortez", "irma-cortez"], ["Edgar Muñoz", "edgar-munoz"]].slice(0, n || 3);
-    return '<section class="mt-8"><h2 class="text-lg font-semibold">Lo que dicen nuestros pacientes</h2><p class="text-xs text-slate-500">Testimonios de tratamiento capilar publicados en <a class="underline" href="https://rogansya.com/testimonios/" target="_blank" rel="noopener">rogansya.com/testimonios</a>. Los resultados son individuales y pueden variar. ' + PH("reuso de estas imágenes de pacientes en el embudo: confirmar autorización con Legal") + '</p><div class="mt-3 grid gap-3 sm:grid-cols-' + Math.min(t.length, 3) + '">' +
-      t.map(function (x) { return '<figure class="card !p-0 overflow-hidden"><img src="../assets/img/testimonios/' + x[1] + '.webp" alt="Testimonio de ' + x[0] + ' en tratamiento capilar de Rogans" width="800" height="536" loading="lazy" class="aspect-[800/536] w-full object-cover"><figcaption class="p-3 text-xs"><strong class="text-sm">' + x[0] + '</strong><span class="block text-slate-500">Testimonio · tratamiento capilar</span></figcaption></figure>'; }).join("") + "</div></section>";
+    return '<section class="mt-8"><h2 class="text-lg font-semibold">Lo que dicen nuestros pacientes</h2><p class="text-xs text-muted">Testimonios de tratamiento capilar publicados en <a class="underline" href="https://rogansya.com/testimonios/" target="_blank" rel="noopener">rogansya.com/testimonios</a>. Los resultados son individuales y pueden variar. ' + '</p><div class="mt-3 grid gap-3 sm:grid-cols-' + Math.min(t.length, 3) + '">' +
+      t.map(function (x) { return '<figure class="card !p-0 overflow-hidden"><img src="../assets/img/testimonios/' + x[1] + '.webp" alt="Testimonio de ' + x[0] + ' en tratamiento capilar de Rogans" width="800" height="536" loading="lazy" class="aspect-[800/536] w-full object-cover"><figcaption class="p-3 text-xs"><strong class="text-sm">' + x[0] + '</strong><span class="block text-muted">Testimonio · tratamiento capilar</span></figcaption></figure>'; }).join("") + "</div></section>";
   }
   function timeline(active) {
     var s = [
-      ["Pago", "Pagas tu plan. El pago queda como reserva hasta que el médico apruebe " + PH("mecanismo de reserva por confirmar con Bold/Addi") + "."],
+      ["Pago", "El pago se procesa al comprar. Si tras la revisión médica asincrónica (24–48 horas hábiles) el médico determina que no eres apto o no formula el tratamiento, Rogans realiza el reembolso del 100 %."],
       ["Revisión médica asincrónica", "Un médico de Rogans evalúa tus respuestas sin necesidad de una cita en vivo; puede pedirte fotos. Plazo de revisión: 24–48 horas hábiles."],
       ["Fórmula médica", "Si el tratamiento es adecuado para ti, el médico emite tu fórmula magistral. Si el médico no formula tu tratamiento, te devolvemos el 100 %."],
       ["Envío gratis y discreto", "Envío gratis a todo Colombia, con empaque discreto y entrega estimada de 1 a 3 días. También puedes recogerla en nuestro punto físico."]
     ];
     return '<ol class="relative mt-4 space-y-5 border-l-2 border-primary-200 pl-6">' + s.map(function (x, i) {
       var done = active != null && i < active, cur = active != null && i === active;
-      return '<li class="relative"><span class="absolute -left-[35px] flex h-6 w-6 items-center justify-center rounded-full text-xs font-bold ' + (done ? "bg-primary-500 text-primary-950" : cur ? "bg-primary-950 text-white ring-4 ring-primary-100" : "bg-white text-slate-500 border-2 border-primary-200") + '">' + (done ? CHECK : i + 1) + '</span><p class="font-semibold">' + x[0] + (cur ? ' <span class="ml-1 rounded-full bg-primary-100 px-2 py-0.5 text-xs text-primary-800">En curso</span>' : "") + '</p><p class="text-sm text-slate-600">' + x[1] + "</p></li>";
+      return '<li class="relative"><span class="absolute -left-[35px] flex h-6 w-6 items-center justify-center rounded-full text-xs font-bold ' + (done ? "bg-primary-500 text-primary-950" : cur ? "bg-primary-950 text-white ring-4 ring-primary-100" : "bg-white text-muted border-2 border-primary-200") + '">' + (done ? CHECK : i + 1) + '</span><p class="font-semibold">' + x[0] + (cur ? ' <span class="ml-1 rounded-full bg-primary-100 px-2 py-0.5 text-xs text-primary-800">En curso</span>' : "") + '</p><p class="text-sm text-muted">' + x[1] + "</p></li>";
     }).join("") + "</ol>";
   }
-  function productThumb(id) { return '<img src="../assets/img/' + P[id].img + '.webp" alt="' + esc(P[id].name) + '" width="96" height="64" loading="lazy" class="h-16 w-24 shrink-0 rounded-xl bg-white object-contain ring-1 ring-slate-100">'; }
+  function productThumb(id) { return '<img src="../assets/img/' + P[id].img + '.webp" alt="' + esc(P[id].name) + '" width="96" height="64" loading="lazy" class="h-16 w-24 shrink-0 rounded-xl bg-white object-contain ring-1 ring-line">'; }
 
   function setProgress(pct) {
     var w = document.getElementById("progress-wrap"), b = document.getElementById("progress");
@@ -216,32 +204,32 @@
     var body = "";
     if (q.type === "single") {
       body = '<div class="mt-6 grid gap-3" role="radiogroup" aria-label="' + esc(q.title) + '">' + q.options.map(function (o) {
-        return '<button type="button" role="radio" class="opt" data-single="' + esc(o.v) + '" aria-checked="' + (val === o.v) + '"><span class="flex h-5 w-5 shrink-0 items-center justify-center rounded-full border-2 border-slate-300 text-white ' + (val === o.v ? "bg-primary-600 border-primary-600" : "") + '">' + (val === o.v ? CHECK : "") + "</span>" + esc(o.l) + "</button>";
+        return '<button type="button" role="radio" class="opt" data-single="' + esc(o.v) + '" aria-checked="' + (val === o.v) + '"><span class="flex h-5 w-5 shrink-0 items-center justify-center rounded-full border-2 border-line text-white ' + (val === o.v ? "bg-primary-600 border-primary-600" : "") + '">' + (val === o.v ? CHECK : "") + "</span>" + esc(o.l) + "</button>";
       }).join("") + "</div>";
     } else if (q.type === "multi") {
       var arr = Array.isArray(val) ? val : [];
       body = '<div class="mt-6 grid gap-3">' + q.options.map(function (o) {
         var on = arr.indexOf(o.v) >= 0;
-        return '<button type="button" role="checkbox" class="opt" data-multi="' + esc(o.v) + '" aria-checked="' + on + '"><span class="flex h-5 w-5 shrink-0 items-center justify-center rounded-md border-2 border-slate-300 text-white ' + (on ? "bg-primary-600 border-primary-600" : "") + '">' + (on ? CHECK : "") + "</span>" + esc(o.l) + "</button>";
+        return '<button type="button" role="checkbox" class="opt" data-multi="' + esc(o.v) + '" aria-checked="' + on + '"><span class="flex h-5 w-5 shrink-0 items-center justify-center rounded-md border-2 border-line text-white ' + (on ? "bg-primary-600 border-primary-600" : "") + '">' + (on ? CHECK : "") + "</span>" + esc(o.l) + "</button>";
       }).join("") + "</div>" +
         (q.text ? '<label class="mt-5 block"><span class="label">' + esc(q.text) + '</span><textarea id="qtext" rows="3" class="field" placeholder="Escribe aquí (opcional)">' + esc(state.answers[q.id + "_texto"] || "") + "</textarea></label>" : "") +
         '<button type="button" class="btn-primary mt-6 w-full sm:w-auto" data-next ' + (arr.length ? "" : "disabled") + ">Continuar</button>";
     } else if (q.type === "pattern") {
       var fem = state.answers.sexo === "mujer", list = fem ? PATTERN_F : PATTERN_M;
-      body = '<p class="mt-2 text-xs text-slate-500">Escala de referencia tipo ' + (fem ? "Ludwig (mujeres)" : "Norwood (hombres)") + ". " + PH("Ilustraciones esquemáticas — validar área médica") + '</p><div class="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4" role="radiogroup" aria-label="Patrón de caída">' + list.map(function (o, i) {
+      body = '<p class="mt-2 text-xs text-muted">Escala de referencia tipo ' + (fem ? "Ludwig (mujeres)" : "Norwood (hombres)") + '</p><div class="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4" role="radiogroup" aria-label="Patrón de caída">' + list.map(function (o, i) {
         var on = val === o.v;
-        return '<button type="button" role="radio" data-single="' + o.v + '" aria-checked="' + on + '" class="opt flex-col !items-center !gap-1 text-center">' + (fem ? ludwig(i) : NORWOOD[i]) + '<span class="font-semibold">' + o.l + '</span><span class="text-xs text-slate-500">' + o.d + "</span></button>";
+        return '<button type="button" role="radio" data-single="' + o.v + '" aria-checked="' + on + '" class="opt flex-col !items-center !gap-1 text-center">' + (fem ? ludwig(i) : NORWOOD[i]) + '<span class="font-semibold">' + o.l + '</span><span class="text-xs text-muted">' + o.d + "</span></button>";
       }).join("") + '</div><p class="mt-5 text-sm font-medium">¿Ninguna se parece?</p><div class="mt-2 grid gap-3">' + PATTERN_STOP.map(function (o) {
         return '<button type="button" role="radio" class="opt" data-single="' + o.v + '" aria-checked="' + (val === o.v) + '">' + esc(o.l) + "</button>";
       }).join("") + "</div>";
     }
     return '<section class="mx-auto max-w-xl pt-6">' +
-      '<div class="flex items-center justify-between text-sm text-slate-500"><button type="button" class="font-medium text-primary-800 hover:underline" data-back>← Atrás</button><span>Pregunta ' + (idx + 1) + " de " + qs.length + "</span></div>" +
-      '<h1 class="mt-5 text-2xl font-bold leading-snug text-primary-950">' + esc(q.title) + "</h1>" +
-      (q.sub ? '<p class="mt-1 text-sm text-slate-500">' + esc(q.sub) + "</p>" : "") +
-      (q.why ? '<details class="mt-3 rounded-2xl bg-slate-50 px-4 py-3 text-sm"><summary class="cursor-pointer font-medium text-primary-800">¿Por qué lo preguntamos?</summary><p class="mt-1 text-slate-600">' + esc(q.why) + "</p></details>" : "") +
+      '<div class="flex items-center justify-between text-sm text-muted"><button type="button" class="font-medium text-primary-800 hover:underline" data-back>← Atrás</button><span>Pregunta ' + (idx + 1) + " de " + qs.length + "</span></div>" +
+      '<h2 class="mt-5 text-2xl font-bold leading-snug text-primary-950">' + esc(q.title) + "</h2>" +
+      (q.sub ? '<p class="mt-1 text-sm text-muted">' + esc(q.sub) + "</p>" : "") +
+      (q.why ? '<details class="mt-3 rounded-2xl bg-surface px-4 py-3 text-sm"><summary class="cursor-pointer font-medium text-primary-800">¿Por qué lo preguntamos?</summary><p class="mt-1 text-muted">' + esc(q.why) + "</p></details>" : "") +
       body +
-      '<p class="mt-8 flex items-center gap-2 text-xs text-slate-500"><span aria-hidden="true">🔒</span> Tus respuestas se usan solo para orientarte. Evaluación orientativa: no es un diagnóstico; el médico confirma.</p>' +
+      '<p class="mt-8 flex items-center gap-2 text-xs text-muted"><span aria-hidden="true">🔒</span> Tus respuestas se usan solo para orientarte. Evaluación orientativa: no es un diagnóstico; el médico confirma.</p>' +
       "</section>" + '<div class="mx-auto max-w-xl">' + trust(true) + "</div>";
   }
 
@@ -262,35 +250,35 @@
   // ---------- piezas del flujo de compra (v2, 19-dic-2026) ----------
   var RES1644 = "Resolución 1644 de 2026 del Ministerio de Salud y Protección Social";
   function buyLabel(id) { return "Comprar mi tratamiento ahora — " + fmt(planTotal(id, 3)); }
-  function kitItemsHtml(k) { return '<ul class="mt-3 grid gap-1.5 text-sm text-slate-700 sm:grid-cols-2">' + k.items.map(function (x) { return '<li class="flex gap-2"><span class="text-primary-700">' + CHECK + "</span>" + esc(x) + "</li>"; }).join("") + "</ul>"; }
+  function kitItemsHtml(k) { return '<ul class="mt-3 grid gap-1.5 text-sm text-muted sm:grid-cols-2">' + k.items.map(function (x) { return '<li class="flex gap-2"><span class="text-primary-700">' + CHECK + "</span>" + esc(x) + "</li>"; }).join("") + "</ul>"; }
   function asyncNote() {
-    return '<div class="mt-4 rounded-2xl border border-primary-200 bg-primary-50 p-4 text-sm text-slate-700"><p class="font-semibold text-primary-950">No necesitas esperar una cita en vivo</p>' +
-      '<p class="mt-1">Al comprar, un médico de Rogans evalúa tus respuestas de forma asincrónica y valida o prescribe tu fórmula antes del despacho, sin interacción en tiempo real. La ' + RES1644 + ' permite la teleconsulta asincrónica interactiva (art. 18.2) y la prescripción de medicamentos en teleconsulta (art. 20). ' + PH("redacción sobre la Resolución 1644 de 2026: validar con Legal / área médica") + "</p></div>";
+    return '<div class="mt-4 rounded-2xl border border-primary-200 bg-primary-50 p-4 text-sm text-muted"><p class="font-semibold text-primary-950">No necesitas esperar una cita en vivo</p>' +
+      '<p class="mt-1">Al comprar, un médico de Rogans evalúa tus respuestas de forma asincrónica y valida o prescribe tu fórmula antes del despacho, sin interacción en tiempo real. La ' + RES1644 + ' permite la teleconsulta asincrónica interactiva (art. 18.2) y la prescripción de medicamentos en teleconsulta (art. 20). ' + "</p></div>";
   }
   function secondaryCita(extra) {
-    return '<aside class="mt-5 rounded-2xl border border-slate-200 bg-slate-50 p-4 text-sm text-slate-600" aria-label="Otra opción: cita médica en vivo" data-secondary-cita>' +
-      '<p class="font-medium text-slate-700">¿Prefieres hablar con un médico por videollamada antes de comprar?</p>' +
+    return '<aside class="mt-5 rounded-2xl border border-line bg-surface p-4 text-sm text-muted" aria-label="Otra opción: cita médica en vivo" data-secondary-cita>' +
+      '<p class="font-medium text-muted">¿Prefieres hablar con un médico por videollamada antes de comprar?</p>' +
       '<p class="mt-1">Puedes agendar una cita médica por videollamada por <strong>$50.000</strong>, redimibles en tu primer tratamiento. Es una opción aparte: si compras ahora, un médico revisa tus respuestas de forma asincrónica antes del despacho.</p>' +
-      '<button type="button" class="mt-2 text-sm font-medium text-slate-600 underline underline-offset-2 hover:text-ink" data-go="consulta"' + (extra || "") + '>Agendar cita por videollamada ($50.000)</button></aside>';
+      '<button type="button" class="mt-2 text-sm font-medium text-muted underline underline-offset-2 hover:text-ink" data-go="consulta"' + (extra || "") + '>Agendar cita por videollamada ($50.000)</button></aside>';
   }
   function teamStrip() {
     var d = [["Ana Milena Cáceres", "Médica tricóloga", "ana-milena-caceres"], ["Anamaria Romero", "Médica tricóloga", "anamaria-romero"], ["Camilo Mateus", "Médico esteticista", "camilo-mateus"], ["Jennifer Prada", "Dermatología", "jennifer-prada"], ["María Farias", "Dermatología", "maria-farias"]];
-    return '<ul class="mt-3 flex flex-wrap justify-center gap-3">' + d.map(function (x) { return '<li class="w-[30%] text-center sm:w-[17%]"><img src="../assets/img/medicos/' + x[2] + '.webp" alt="' + x[0] + ", " + x[1] + '" width="320" height="400" loading="lazy" class="mx-auto aspect-[4/5] w-full rounded-xl object-cover"><p class="mt-1 text-xs font-semibold leading-tight">' + x[0] + '</p><p class="text-[11px] leading-tight text-slate-500">' + x[1] + "</p></li>"; }).join("") + "</ul>";
+    return '<ul class="mt-3 flex flex-wrap justify-center gap-3">' + d.map(function (x) { return '<li class="w-[30%] text-center sm:w-[17%]"><img src="../assets/img/medicos/' + x[2] + '.webp" alt="' + x[0] + ", " + x[1] + '" width="320" height="400" loading="lazy" class="mx-auto aspect-[4/5] w-full rounded-xl object-cover"><p class="mt-1 text-xs font-semibold leading-tight">' + x[0] + '</p><p class="text-[11px] leading-tight text-muted">' + x[1] + "</p></li>"; }).join("") + "</ul>";
   }
   function socialCompact() {
     var t = [["David Vera", "david-vera"], ["Irma Cortez", "irma-cortez"], ["Edgar Muñoz", "edgar-munoz"]];
     return '<section class="card mt-6" aria-labelledby="ck-social" data-checkout-social><h2 id="ck-social" class="font-semibold">Te acompaña el equipo médico de Rogans</h2>' + teamStrip() +
-      '<p class="mt-4 text-sm font-semibold">Casos de pacientes publicados por Rogans</p><div class="mt-2 grid grid-cols-3 gap-2">' + t.map(function (x) { return '<figure class="overflow-hidden rounded-xl border border-slate-200"><img src="../assets/img/testimonios/' + x[1] + '.webp" alt="Testimonio de ' + x[0] + ' en tratamiento capilar de Rogans" width="800" height="536" loading="lazy" class="aspect-[800/536] w-full object-cover"><figcaption class="p-1.5 text-[11px] leading-tight"><strong>' + x[0] + '</strong><span class="block text-slate-500">Tratamiento capilar</span></figcaption></figure>'; }).join("") + "</div>" +
-      '<p class="mt-2 text-xs text-slate-500">Testimonios publicados en <a class="underline" href="https://rogansya.com/testimonios/" target="_blank" rel="noopener">rogansya.com/testimonios</a>. Los resultados son individuales y pueden variar. ' + PH("reuso de estas imágenes de pacientes en el embudo: confirmar autorización con Legal") + "</p></section>";
+      '<p class="mt-4 text-sm font-semibold">Casos de pacientes publicados por Rogans</p><div class="mt-2 grid grid-cols-3 gap-2">' + t.map(function (x) { return '<figure class="overflow-hidden rounded-xl border border-line"><img src="../assets/img/testimonios/' + x[1] + '.webp" alt="Testimonio de ' + x[0] + ' en tratamiento capilar de Rogans" width="800" height="536" loading="lazy" class="aspect-[800/536] w-full object-cover"><figcaption class="p-1.5 text-[11px] leading-tight"><strong>' + x[0] + '</strong><span class="block text-muted">Tratamiento capilar</span></figcaption></figure>'; }).join("") + "</div>" +
+      '<p class="mt-2 text-xs text-muted">Testimonios publicados en <a class="underline" href="https://rogansya.com/testimonios/" target="_blank" rel="noopener">rogansya.com/testimonios</a>. Los resultados son individuales y pueden variar. ' + "</p></section>";
   }
   function stepsAfterPay() {
     var st = [
-      ["Revisión médica asincrónica", "Un médico de Rogans revisa tus respuestas sin necesidad de una cita en vivo y puede pedirte fotos, en un plazo de 24–48 horas hábiles. Teleconsulta asincrónica prevista en la " + RES1644 + " (arts. 18.2 y 20). " + PH("redacción sobre la Resolución 1644 de 2026: validar con Legal / área médica")],
+      ["Revisión médica asincrónica", "Un médico de Rogans revisa tus respuestas sin necesidad de una cita en vivo y puede pedirte fotos, en un plazo de 24–48 horas hábiles. Teleconsulta asincrónica prevista en la " + RES1644 + " (arts. 18.2 y 20). "],
       ["Fórmula validada", "Si el tratamiento es adecuado para ti, el médico valida o prescribe tu fórmula. Si el médico no formula tu tratamiento, te devolvemos el 100 %."],
       ["Envío o recogida", "Enviamos tu pedido a todo el país, con entrega estimada de 1 a 3 días, o lo recoges en nuestra sede de Bogotá (Autopista Norte #106-71, Of. 401)."]
     ];
     return '<section class="card mt-6" aria-labelledby="ck-pasos" data-checkout-pasos><h2 id="ck-pasos" class="font-semibold">Qué pasa después de pagar</h2><ol class="mt-4 space-y-4">' + st.map(function (x, i) {
-      return '<li class="flex gap-3"><span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary-500 text-sm font-bold text-ink">' + (i + 1) + '</span><div><p class="text-sm font-semibold text-primary-950">' + x[0] + '</p><p class="mt-0.5 text-xs text-slate-600">' + x[1] + "</p></div></li>"; }).join("") + "</ol></section>";
+      return '<li class="flex gap-3"><span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary-500 text-sm font-bold text-ink">' + (i + 1) + '</span><div><p class="text-sm font-semibold text-primary-950">' + x[0] + '</p><p class="mt-0.5 text-xs text-muted">' + x[1] + "</p></div></li>"; }).join("") + "</ol></section>";
   }
   function respaldo() {
     var it = [
@@ -301,33 +289,33 @@
       ["Garantía legal y retracto", 'Ley 1480 de 2011, salvo las excepciones legales. <a class="underline" href="' + URL_DEV + '" target="_blank" rel="noopener">Ver política</a>.']
     ];
     return '<section class="card mt-6" aria-labelledby="ck-respaldo" data-checkout-respaldo><h2 id="ck-respaldo" class="font-semibold">Respaldo de Rogans</h2><ul class="mt-3 space-y-3">' + it.map(function (x) {
-      return '<li class="flex gap-2 text-sm"><span class="mt-0.5 text-primary-700">' + CHECK + '</span><span><strong>' + x[0] + '.</strong> <span class="text-slate-600">' + x[1] + "</span></span></li>"; }).join("") + "</ul></section>";
+      return '<li class="flex gap-2 text-sm"><span class="mt-0.5 text-primary-700">' + CHECK + '</span><span><strong>' + x[0] + '.</strong> <span class="text-muted">' + x[1] + "</span></span></li>"; }).join("") + "</ul></section>";
   }
   function faqCheckout() {
     var q = [
-      ["¿Por qué no necesito cita en video?", "Porque al comprar, un médico de Rogans evalúa tus respuestas de forma asincrónica y valida o prescribe la fórmula antes del despacho, sin interacción en tiempo real. La " + RES1644 + " permite la teleconsulta asincrónica interactiva (art. 18.2) y la prescripción en teleconsulta (art. 20). Si prefieres hablar por video primero, puedes agendar una cita por videollamada por $50.000, redimibles en tu primer tratamiento. " + PH("redacción sobre la Resolución 1644 de 2026: validar con Legal / área médica")],
+      ["¿Por qué no necesito cita en video?", "Porque al comprar, un médico de Rogans evalúa tus respuestas de forma asincrónica y valida o prescribe la fórmula antes del despacho, sin interacción en tiempo real. La " + RES1644 + " permite la teleconsulta asincrónica interactiva (art. 18.2) y la prescripción en teleconsulta (art. 20). Si prefieres hablar por video primero, puedes agendar una cita por videollamada por $50.000, redimibles en tu primer tratamiento. "],
       ["¿Qué pasa si el médico no formula o ajusta mi tratamiento?", "Antes del envío, el médico de Rogans confirma tu caso y emite la receta. Si el médico no formula tu tratamiento, te devolvemos el 100 %. Si sugiere un ajuste que cambia el precio y no estás de acuerdo, también te devolvemos el 100 % antes del despacho."],
       ["¿Cuándo veo resultados?", "Es probable que a partir del tercer mes empieces a notar algunos cambios, y después del quinto mes los resultados serán más evidentes. Cada persona es diferente. Los medicamentos pueden tener efectos secundarios, pero menos del 3 % de los pacientes los presenta y, si ocurren, son reversibles al suspender el tratamiento o bajar la dosis."],
       ["¿El envío es discreto?", "Sí. El envío es gratis a todo Colombia y llega en empaque discreto, con entrega estimada de 1 a 3 días. También puedes recoger tu pedido en nuestra sede de Bogotá."]
     ];
-    return '<section class="card mt-6" aria-labelledby="ck-faq" data-checkout-faq><h2 id="ck-faq" class="font-semibold">Preguntas rápidas</h2><div class="mt-2 divide-y divide-slate-100">' + q.map(function (x) {
-      return '<details class="group py-3"><summary class="flex cursor-pointer list-none items-center justify-between gap-3 text-sm font-medium">' + x[0] + '<span class="text-primary-700 transition group-open:rotate-45" aria-hidden="true">+</span></summary><p class="mt-2 text-sm text-slate-600">' + x[1] + "</p></details>"; }).join("") + "</div></section>";
+    return '<section class="card mt-6" aria-labelledby="ck-faq" data-checkout-faq><h2 id="ck-faq" class="font-semibold">Preguntas rápidas</h2><div class="mt-2 divide-y divide-line">' + q.map(function (x) {
+      return '<details class="group py-3"><summary class="flex cursor-pointer list-none items-center justify-between gap-3 text-sm font-medium">' + x[0] + '<span class="text-primary-700 transition group-open:rotate-45" aria-hidden="true">+</span></summary><p class="mt-2 text-sm text-muted">' + x[1] + "</p></details>"; }).join("") + "</div></section>";
   }
 
-  function googleReviews(cls) { return '<div class="google-reviews " data-google-reviews><div class="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-3xl border border-slate-200 bg-white p-4 sm:p-5"><span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-slate-50 ring-1 ring-slate-200"><svg width="22" height="22" viewBox="0 0 48 48" aria-hidden="true"><path fill="#4285F4" d="M45.1 24.5c0-1.6-.1-3.1-.4-4.5H24v8.5h11.8c-.5 2.8-2.1 5.1-4.4 6.7v5.5h7.1c4.2-3.8 6.6-9.5 6.6-16.2z"/><path fill="#34A853" d="M24 46c6 0 11-2 14.6-5.3l-7.1-5.5c-2 1.3-4.5 2.1-7.5 2.1-5.8 0-10.7-3.9-12.4-9.1H4.3v5.7C7.9 41.1 15.4 46 24 46z"/><path fill="#FBBC05" d="M11.6 28.2c-.4-1.3-.7-2.7-.7-4.2s.2-2.9.7-4.2v-5.7H4.3C2.8 17 2 20.4 2 24s.8 7 2.3 9.9l7.3-5.7z"/><path fill="#EA4335" d="M24 10.7c3.3 0 6.2 1.1 8.5 3.3l6.3-6.3C35 4.1 30 2 24 2 15.4 2 7.9 6.9 4.3 14.1l7.3 5.7c1.7-5.2 6.6-9.1 12.4-9.1z"/></svg></span><div class="min-w-0 flex-1 basis-56"><p class="text-sm font-semibold text-ink">Reseñas de Google</p><p class="mt-0.5 flex flex-wrap items-center gap-x-2 text-sm text-slate-700"><span class="text-xl font-bold text-ink">4,8</span><span class="flex" role="img" aria-label="4,8 de 5 estrellas"><svg width="18" height="18" viewBox="0 0 24 24" fill="#F5B400" aria-hidden="true"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9z"/></svg><svg width="18" height="18" viewBox="0 0 24 24" fill="#F5B400" aria-hidden="true"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9z"/></svg><svg width="18" height="18" viewBox="0 0 24 24" fill="#F5B400" aria-hidden="true"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9z"/></svg><svg width="18" height="18" viewBox="0 0 24 24" fill="#F5B400" aria-hidden="true"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9z"/></svg><span class="relative inline-flex"><span class="opacity-30"><svg width="18" height="18" viewBox="0 0 24 24" fill="#F5B400" aria-hidden="true"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9z"/></svg></span><span class="absolute inset-0 overflow-hidden" style="width:80%"><svg width="18" height="18" viewBox="0 0 24 24" fill="#F5B400" aria-hidden="true"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9z"/></svg></span></span></span><span>· 331 reseñas verificadas en Google</span></p><p class="mt-0.5 text-xs text-slate-500">Clínica Rogans | Salud e innovación · Bogotá</p></div><a class="ml-[60px] text-sm font-medium text-primary-800 underline underline-offset-2 sm:ml-0" href="https://www.google.com/maps/place/Rogans/@4.6948275,-74.0591296,17z/data=!3m1!4b1!4m6!3m5!1s0x8e683fd71ddaaaab:0xc4882f7075cdc5c5!8m2!3d4.6948222!4d-74.0565547!16s%2Fg%2F11sx6xrl5y" target="_blank" rel="noopener">Ver en Google Maps</a></div></div>'.replace('google-reviews ', 'google-reviews ' + (cls || '') + ' '); }
-  function acreditaciones(cls) { return '<div class="acreditaciones " data-acreditaciones><p class="text-sm font-semibold text-ink">Acreditaciones y respaldo</p><ul class="mt-3 grid gap-3 sm:grid-cols-3"><li class="rounded-2xl border border-slate-200 bg-white p-4"><p class="flex items-center gap-2 text-sm font-semibold text-ink"><span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-primary-50 text-primary-700"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8.5-7 10-4-1.5-7-5.5-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg></span>Ministerio de Salud</p><p class="mt-2 text-xs text-slate-600">IPS habilitada bajo la normatividad del Ministerio de Salud y de la Secretaría Distrital de Salud de Bogotá (Resolución 3100), vigilada por Supersalud.</p></li><li class="rounded-2xl border border-slate-200 bg-white p-4"><p class="flex items-center gap-2 text-sm font-semibold text-ink"><span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-primary-50 text-primary-700"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8.5-7 10-4-1.5-7-5.5-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg></span>INVIMA</p><p class="mt-2 text-xs text-slate-600">Registro sanitario y certificación INVIMA en Buenas Prácticas de Elaboración (BPE) de medicamentos magistrales.</p></li><li class="rounded-2xl border border-slate-200 bg-white p-4"><p class="flex items-center gap-2 text-sm font-semibold text-ink"><span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-primary-50 text-primary-700"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8.5-7 10-4-1.5-7-5.5-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg></span>Cámara de Comercio</p><p class="mt-2 text-xs text-slate-600">Rogans S.A.S., NIT 901502763-4, sociedad registrada en la Cámara de Comercio de Bogotá.</p></li></ul><p class="mt-3 text-sm font-medium text-primary-800" data-trayectoria>Hemos tratado a miles de pacientes en más de 5 años.</p></div>'.replace('acreditaciones ', 'acreditaciones ' + (cls || '') + ' '); }
+  function googleReviews(cls) { return '<div class="google-reviews " data-google-reviews><div class="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-3xl border border-line bg-white p-4 sm:p-5"><span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-surface ring-1 ring-line"><svg width="22" height="22" viewBox="0 0 48 48" aria-hidden="true"><path fill="#4285F4" d="M45.1 24.5c0-1.6-.1-3.1-.4-4.5H24v8.5h11.8c-.5 2.8-2.1 5.1-4.4 6.7v5.5h7.1c4.2-3.8 6.6-9.5 6.6-16.2z"/><path fill="#34A853" d="M24 46c6 0 11-2 14.6-5.3l-7.1-5.5c-2 1.3-4.5 2.1-7.5 2.1-5.8 0-10.7-3.9-12.4-9.1H4.3v5.7C7.9 41.1 15.4 46 24 46z"/><path fill="#FBBC05" d="M11.6 28.2c-.4-1.3-.7-2.7-.7-4.2s.2-2.9.7-4.2v-5.7H4.3C2.8 17 2 20.4 2 24s.8 7 2.3 9.9l7.3-5.7z"/><path fill="#EA4335" d="M24 10.7c3.3 0 6.2 1.1 8.5 3.3l6.3-6.3C35 4.1 30 2 24 2 15.4 2 7.9 6.9 4.3 14.1l7.3 5.7c1.7-5.2 6.6-9.1 12.4-9.1z"/></svg></span><div class="min-w-0 flex-1 basis-56"><p class="text-sm font-semibold text-ink">Reseñas de Google</p><p class="mt-0.5 flex flex-wrap items-center gap-x-2 text-sm text-muted"><span class="text-xl font-bold text-ink">4,8</span><span class="flex" role="img" aria-label="4,8 de 5 estrellas"><svg width="18" height="18" viewBox="0 0 24 24" fill="#F5B400" aria-hidden="true"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9z"/></svg><svg width="18" height="18" viewBox="0 0 24 24" fill="#F5B400" aria-hidden="true"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9z"/></svg><svg width="18" height="18" viewBox="0 0 24 24" fill="#F5B400" aria-hidden="true"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9z"/></svg><svg width="18" height="18" viewBox="0 0 24 24" fill="#F5B400" aria-hidden="true"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9z"/></svg><span class="relative inline-flex"><span class="opacity-30"><svg width="18" height="18" viewBox="0 0 24 24" fill="#F5B400" aria-hidden="true"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9z"/></svg></span><span class="absolute inset-0 overflow-hidden" style="width:80%"><svg width="18" height="18" viewBox="0 0 24 24" fill="#F5B400" aria-hidden="true"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9z"/></svg></span></span></span><span>· 331 reseñas verificadas en Google</span></p><p class="mt-0.5 text-xs text-muted">Clínica Rogans | Salud e innovación · Bogotá</p></div><a class="ml-[60px] text-sm font-medium text-primary-800 underline underline-offset-2 sm:ml-0" href="https://www.google.com/maps/place/Rogans/@4.6948275,-74.0591296,17z/data=!3m1!4b1!4m6!3m5!1s0x8e683fd71ddaaaab:0xc4882f7075cdc5c5!8m2!3d4.6948222!4d-74.0565547!16s%2Fg%2F11sx6xrl5y" target="_blank" rel="noopener">Ver en Google Maps</a></div></div>'.replace('google-reviews ', 'google-reviews ' + (cls || '') + ' '); }
+  function acreditaciones(cls) { return '<div class="acreditaciones " data-acreditaciones><p class="text-sm font-semibold text-ink">Acreditaciones y respaldo</p><ul class="mt-3 grid gap-3 sm:grid-cols-3"><li class="rounded-2xl border border-line bg-white p-4"><p class="flex items-center gap-2 text-sm font-semibold text-ink"><span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-primary-50 text-primary-700"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8.5-7 10-4-1.5-7-5.5-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg></span>Ministerio de Salud</p><p class="mt-2 text-xs text-muted">IPS habilitada bajo la normatividad del Ministerio de Salud y de la Secretaría Distrital de Salud de Bogotá (Resolución 3100), vigilada por Supersalud.</p></li><li class="rounded-2xl border border-line bg-white p-4"><p class="flex items-center gap-2 text-sm font-semibold text-ink"><span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-primary-50 text-primary-700"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8.5-7 10-4-1.5-7-5.5-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg></span>INVIMA</p><p class="mt-2 text-xs text-muted">Registro sanitario y certificación INVIMA en Buenas Prácticas de Elaboración (BPE) de medicamentos magistrales.</p></li><li class="rounded-2xl border border-line bg-white p-4"><p class="flex items-center gap-2 text-sm font-semibold text-ink"><span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-primary-50 text-primary-700"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8.5-7 10-4-1.5-7-5.5-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg></span>Cámara de Comercio</p><p class="mt-2 text-xs text-muted">Rogans S.A.S., NIT 901502763-4, sociedad registrada en la Cámara de Comercio de Bogotá.</p></li></ul><p class="mt-3 text-sm font-medium text-primary-800" data-trayectoria>Hemos tratado a miles de pacientes en más de 5 años.</p></div>'.replace('acreditaciones ', 'acreditaciones ' + (cls || '') + ' '); }
 
   // ---------- price match y fórmula magistral (pedido de Esteban, 19-dic-2026) ----------
   function priceMatch(cls) {
     return '<section class="' + (cls || "") + ' rounded-3xl border border-primary-200 bg-white p-4 sm:p-5" data-price-match aria-label="Garantía de mejor precio">' +
       '<p class="flex items-center gap-2 text-sm font-bold text-ink"><span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary-500 text-ink" aria-hidden="true">$</span>Garantía de mejor precio</p>' +
-      '<p class="mt-2 text-sm text-slate-700">Ofrecemos las fórmulas magistrales más económicas de Colombia con aval de la Secretaría de Salud o el INVIMA. Si nos muestras un precio más bajo de una fórmula magistral legítima con aval sanitario, te igualamos el precio (price match). ' + PH("condiciones y T&C del price match, y frase «las más económicas de Colombia»: validar con Legal", "legal") + "</p></section>";
+      '<p class="mt-2 text-sm text-muted">Ofrecemos las fórmulas magistrales más económicas de Colombia con aval de la Secretaría de Salud o el INVIMA. Si nos muestras un precio más bajo de una fórmula magistral legítima con aval sanitario, te igualamos el precio (price match). ' + "</p></section>";
   }
   function magistralInfo(cls) {
     return '<section class="' + (cls || "") + ' rounded-3xl bg-ink p-5 text-white sm:p-6" data-magistral aria-label="Qué es una fórmula magistral">' +
       '<p class="text-xs font-semibold uppercase tracking-wide text-primary-400">Fórmula magistral</p>' +
       '<h2 class="mt-1 text-lg font-bold sm:text-xl">Un tratamiento médico hecho a tu medida</h2>' +
-      '<p class="mt-2 text-sm text-slate-200">Una fórmula magistral es un tratamiento médico personalizado: tu médico la dosifica específicamente para tu caso y se elabora bajo certificación INVIMA en Buenas Prácticas de Elaboración (BPE), con principios activos de grado farmacéutico. No es un producto genérico masivo de estantería.</p></section>';
+      '<p class="mt-2 text-sm text-mist">Una fórmula magistral es un tratamiento médico personalizado: tu médico la dosifica específicamente para tu caso y se elabora bajo certificación INVIMA en Buenas Prácticas de Elaboración (BPE), con principios activos de grado farmacéutico. No es un producto genérico masivo de estantería.</p></section>';
   }
 
   function viewNoApto(reason) {
@@ -335,18 +323,18 @@
     var s = STOP[reason] || STOP.condicion;
     return '<section class="mx-auto max-w-xl pt-10 text-center">' +
       '<div class="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-primary-50 text-3xl" aria-hidden="true">🩺</div>' +
-      '<h1 class="mt-5 text-2xl font-bold text-primary-950">' + esc(s.t) + "</h1>" +
-      '<p class="mt-3 text-slate-600">' + esc(s.d) + " Lo mejor es que hables con uno de nuestros médicos: te escucha, revisa tu caso y te dice qué opciones tienes.</p>" +
-      '<div class="card mt-6 text-left"><p class="font-semibold">Consulta médica capilar</p><p class="text-sm text-slate-600">Teleconsulta (consultas virtuales en toda Colombia) o presencial en Autopista Norte #106-71, Of. 401, Bogotá.</p><p class="mt-2 text-sm">Presencial en Bogotá: <strong>gratis</strong>. Teleconsulta: <strong>$50.000</strong>, redimibles en tu primer tratamiento.</p>' +
+      '<h2 class="mt-5 text-2xl font-bold text-primary-950">' + esc(s.t) + "</h2>" +
+      '<p class="mt-3 text-muted">' + esc(s.d) + " Lo mejor es que hables con uno de nuestros médicos: te escucha, revisa tu caso y te dice qué opciones tienes.</p>" +
+      '<div class="card mt-6 text-left"><p class="font-semibold">Consulta médica capilar</p><p class="text-sm text-muted">Teleconsulta (consultas virtuales en toda Colombia) o presencial en Autopista Norte #106-71, Of. 401, Bogotá.</p><p class="mt-2 text-sm">Presencial en Bogotá: <strong>gratis</strong>. Teleconsulta: <strong>$50.000</strong>, redimibles en tu primer tratamiento.</p>' +
       '<button class="btn-accent mt-4 w-full" data-go="consulta">Agendar consulta médica</button></div>' +
       '<div class="mt-4 flex flex-col gap-2 sm:flex-row sm:justify-center"><button class="btn-ghost" data-back-stop>Cometí un error en mis respuestas</button><button class="btn-ghost" data-go="inicio">Salir</button></div>' +
-      '<p class="mt-6 text-xs text-slate-500">' + PH("Criterios de no apto pendientes de validación del área médica") + "</p></section>";
+      "</section>";
   }
 
   function viewConsulta() {
     setProgress(null);
-    return '<section class="mx-auto max-w-xl pt-10"><h1 class="text-2xl font-bold text-primary-950">Agenda tu consulta médica</h1><p class="mt-2 text-slate-600">En la versión final, aquí se conecta la agenda actual de Rogans (presencial o teleconsulta en vivo).</p>' +
-      '<div class="card mt-5"><p class="text-sm">Consulta presencial en Bogotá: <strong>gratis</strong>. Teleconsulta: <strong>$50.000</strong>, redimibles en tu primer tratamiento (se paga para confirmar la cita).</p><p class="mt-2 text-xs text-slate-500">Valores publicados en <a class="underline" href="https://rogansya.com/diagnostico-capilar/" target="_blank" rel="noopener">rogansya.com/diagnostico-capilar</a>.</p></div>' +
+    return '<section class="mx-auto max-w-xl pt-10"><h2 class="text-2xl font-bold text-primary-950">Agenda tu consulta médica</h2><p class="mt-2 text-muted">En la versión final, aquí se conecta la agenda actual de Rogans (presencial o teleconsulta en vivo).</p>' +
+      '<div class="card mt-5"><p class="text-sm">Consulta presencial en Bogotá: <strong>gratis</strong>. Teleconsulta: <strong>$50.000</strong>, redimibles en tu primer tratamiento (se paga para confirmar la cita).</p><p class="mt-2 text-xs text-muted">Valores publicados en <a class="underline" href="https://rogansya.com/diagnostico-capilar/" target="_blank" rel="noopener">rogansya.com/diagnostico-capilar</a>.</p></div>' +
       '<div class="mt-5 flex gap-3"><button class="btn-ghost" data-back>← Volver</button><button class="btn-primary" data-go="inicio">Ir al inicio</button></div></section>';
   }
 
@@ -354,27 +342,47 @@
     var pl = PLANS[id], basico = id === "prev";
     var m = basico ? 3 : (main ? (state.recMonths === 3 ? 3 : 6) : 6);
     var k = kitOf(id, m), total = k.price;
-    var toggle = (main && !basico) ? '<div class="mt-4 grid grid-cols-2 gap-2" role="group" aria-label="Elige la duración" data-duration-toggle>' + [6, 3].map(function (mm) {
-        var kk = kitOf(id, mm), on = m === mm;
-        return '<button type="button" class="rounded-2xl border-2 p-3 text-left ' + (on ? "border-primary-600 bg-primary-50" : "border-slate-200 bg-white") + '" data-rec-months="' + mm + '" aria-pressed="' + on + '">' +
-          '<span class="flex items-center justify-between gap-1"><span class="text-sm font-semibold">' + mm + ' meses</span>' + (mm === 6 ? '<span class="shrink-0 whitespace-nowrap rounded-full bg-primary-500 px-2 py-0.5 text-[10px] font-bold text-ink">Mejor valor</span>' : "") + "</span>" +
-          '<span class="mt-1 block text-base font-bold text-primary-950">' + fmt(kk.monthly) + '<span class="text-xs font-normal text-slate-500">/mes</span></span>' +
-          '<span class="block text-xs text-slate-500">Total ' + fmt(kk.price) + "</span></button>";
+    var sub = main && state.recMode === "suscripcion";
+    var sm = subMonthly(k);
+    // Selector de forma de pago: compra única o suscripción mensual (−10 %)
+    var modeToggle = main ? '<div class="mt-4 grid grid-cols-2 gap-1 rounded-2xl bg-surface p-1" role="group" aria-label="Elige cómo pagar" data-mode-toggle>' +
+      [["unica", "Compra única", basico ? fmt(k.price) : fmt(k.price) + " · pago único"], ["suscripcion", "Suscripción mensual", (basico ? fmt(sm) : fmt(sm) + "/mes") + ' <span class="font-bold text-primary-800">−10 %</span>']].map(function (o) {
+        var on = (o[0] === "suscripcion") === sub;
+        return '<button type="button" class="min-h-[48px] rounded-xl px-2 py-2 text-center ' + (on ? "bg-white shadow-sm ring-2 ring-primary-500" : "") + '" data-rec-mode="' + o[0] + '" aria-pressed="' + on + '"><span class="block text-sm font-semibold">' + o[1] + '</span><span class="block text-xs text-muted">' + o[2] + "</span></button>";
       }).join("") + "</div>" : "";
-    var priceBlock = basico
-      ? '<div class="text-right"><p class="text-2xl font-bold text-primary-950">' + fmt(total) + '</p><p class="text-xs text-slate-500">Kit de uso diario</p></div>'
-      : (main ? '<div class="text-right"><p class="text-3xl font-bold text-primary-950">' + fmt(k.monthly) + '<span class="text-base font-semibold">/mes</span></p><p class="text-xs text-slate-500">Total ' + fmt(total) + " por " + k.months + " meses</p></div>"
-              : '<div class="text-right"><p class="text-2xl font-bold text-primary-950">' + fmt(k.monthly) + '<span class="text-sm font-semibold">/mes</span></p><p class="text-xs text-slate-500">Total ' + fmt(total) + " por " + k.months + " meses</p></div>");
-    return '<article class="' + (main ? "card ring-2 ring-primary-500" : "card") + '" data-kit="' + (basico ? "basico" : (m === 6 ? "casa6" : "casa3")) + '">' +
+    var toggle = (main && !basico) ? '<div class="mt-3 grid grid-cols-2 gap-2" role="group" aria-label="Elige la duración" data-duration-toggle>' + [6, 3].map(function (mm) {
+        var kk = kitOf(id, mm), on = m === mm;
+        var big = sub ? fmt(kk.subMonthly) : fmt(kk.monthly);
+        var small = sub ? fmt(subTotal(kk)) + " por " + mm + " meses" : "Total " + fmt(kk.price);
+        return '<button type="button" class="rounded-2xl border-2 p-3 text-left ' + (on ? "border-primary-600 bg-primary-50" : "border-line bg-white") + '" data-rec-months="' + mm + '" aria-pressed="' + on + '">' +
+          '<span class="flex items-center justify-between gap-1"><span class="text-sm font-semibold">' + mm + ' meses</span>' + (mm === 6 ? '<span class="shrink-0 whitespace-nowrap rounded-full bg-primary-500 px-2 py-0.5 text-[10px] font-bold text-ink">Mejor valor</span>' : "") + "</span>" +
+          '<span class="mt-1 block text-base font-bold text-primary-950">' + big + '<span class="text-xs font-normal text-muted">/mes</span></span>' +
+          '<span class="block text-xs text-muted">' + small + "</span></button>";
+      }).join("") + "</div>" : "";
+    var priceBlock;
+    if (sub) {
+      priceBlock = '<div class="text-right" data-price-sub><p class="text-3xl font-bold text-primary-950">' + fmt(sm) + (basico ? "" : '<span class="text-base font-semibold">/mes</span>') + '</p>' +
+        '<p class="text-xs text-muted"><span class="line-through">' + (basico ? fmt(k.price) : fmt(k.monthly) + "/mes") + '</span> · Suscripción −10 %</p>' +
+        (basico ? '<p class="text-xs text-muted">Ahorras ' + fmt(subSaving(k)) + "</p>" : '<p class="text-xs text-muted">' + fmt(subTotal(k)) + " por " + k.months + " meses · ahorras " + fmt(subSaving(k)) + "</p>") + "</div>";
+    } else {
+      priceBlock = basico
+        ? '<div class="text-right"><p class="text-2xl font-bold text-primary-950">' + fmt(total) + '</p><p class="text-xs text-muted">Kit de uso diario</p></div>'
+        : (main ? '<div class="text-right"><p class="text-3xl font-bold text-primary-950">' + fmt(k.monthly) + '<span class="text-base font-semibold">/mes</span></p><p class="text-xs text-muted">Total ' + fmt(total) + " por " + k.months + " meses</p></div>"
+                : '<div class="text-right"><p class="text-2xl font-bold text-primary-950">' + fmt(k.monthly) + '<span class="text-sm font-semibold">/mes</span></p><p class="text-xs text-muted">Total ' + fmt(total) + " por " + k.months + " meses</p></div>");
+    }
+    var altSub = !main ? '<p class="mt-2 text-sm text-muted" data-alt-sub>Suscripción −10 %: <strong class="text-primary-900">' + fmt(sm) + (basico ? "" : "/mes") + "</strong>" + (basico ? "" : " (" + fmt(subTotal(k)) + " por " + k.months + " meses)") + "</p>" : "";
+    var buyText = sub ? "Comprar con suscripción — " + fmt(sm) + (basico ? "" : "/mes") : "Comprar mi tratamiento ahora — " + fmt(total);
+    var buySub = sub ? "Suscripción mensual −10 %" + (basico ? "" : " · " + fmt(subTotal(k)) + " por " + k.months + " meses") + " · Envío gratis a todo Colombia" : "Compra única" + (basico ? "" : ", " + k.months + " meses") + " · Envío gratis a todo Colombia";
+    return '<article class="' + (main ? "card ring-2 ring-primary-500" : "card") + '" data-kit="' + (basico ? "basico" : (m === 6 ? "casa6" : "casa3")) + '" data-mode="' + (sub ? "suscripcion" : "unica") + '">' +
       (main ? '<div class="flex flex-wrap gap-2"><p class="inline-flex rounded-full bg-primary-500 px-3 py-1 text-xs font-bold text-primary-950">Recomendado para ti</p>' + (!basico && m === 6 ? '<p class="inline-flex rounded-full bg-ink px-3 py-1 text-xs font-bold text-white">Mejor valor · 6 meses</p>' : "") + "</div>" : "") +
-      '<div class="mt-3 flex items-start justify-between gap-4"><div><h2 class="text-xl font-bold text-primary-950">' + k.name + '</h2><p class="text-sm text-slate-500">' + pl.name + " · " + pl.tag + '</p></div>' + priceBlock + "</div>" +
-      toggle +
-      '<div class="mt-4 flex items-start gap-3"><img src="../assets/img/' + k.img + '.webp" alt="' + esc(k.name) + '" width="96" height="64" loading="lazy" class="h-16 w-24 shrink-0 rounded-xl bg-white object-contain ring-1 ring-slate-100"><div class="flex-1"><p class="text-xs font-semibold uppercase tracking-wide text-slate-500">Incluye</p>' + kitItemsHtml(k) + "</div></div>" +
-      (main ? '<div class="mt-5 rounded-2xl bg-slate-50 p-4"><p class="text-sm font-semibold">¿Por qué este plan?</p><ul class="mt-2 space-y-1 text-sm text-slate-600">' + pl.why.map(function (w) { return '<li class="flex gap-2"><span class="text-primary-600">' + CHECK + "</span>" + esc(w) + "</li>"; }).join("") + '</ul><p class="mt-2 text-xs text-slate-500">Recomendación basada en tus respuestas y en criterios del equipo médico ' + PH("pendiente validación del área médica") + ".</p></div>" +
-        '<ul class="mt-4 grid gap-2 text-sm sm:grid-cols-2"><li>✓ Revisión médica asincrónica incluida, sin costo adicional</li><li>✓ Fórmula magistral preparada para ti</li><li>✓ Seguimiento por WhatsApp</li><li>✓ Envío gratis a todo Colombia con empaque discreto</li><li>✓ Devolución del 100 % si el médico no formula tu tratamiento</li></ul>' : "") +
-      (main ? '<button type="button" class="btn-accent mt-5 w-full !py-4 text-lg" data-buy="' + id + '" data-track="begin_checkout">Comprar mi tratamiento ahora — ' + fmt(total) + '</button>' +
-        '<p class="mt-2 text-center text-xs text-slate-500">Compra única' + (basico ? "" : ", " + k.months + " meses") + ' · Envío gratis a todo Colombia</p>' + asyncNote() +
-        '<p class="mt-3 text-center text-sm"><button type="button" class="font-medium text-primary-800 underline underline-offset-2" data-plan="' + id + '">Ver la suscripción mensual</button></p>'
+      '<div class="mt-3 flex items-start justify-between gap-4"><div><h2 class="text-xl font-bold text-primary-950">' + k.name + '</h2><p class="text-sm text-muted">' + pl.name + " · " + pl.tag + '</p></div>' + priceBlock + "</div>" +
+      modeToggle + toggle +
+      '<div class="mt-4 flex items-start gap-3"><img src="../assets/img/' + k.img + '.webp" alt="' + esc(k.name) + '" width="96" height="64" loading="lazy" class="h-16 w-24 shrink-0 rounded-xl bg-white object-contain ring-1 ring-line"><div class="flex-1"><p class="text-xs font-semibold uppercase tracking-wide text-muted">Incluye</p>' + kitItemsHtml(k) + "</div></div>" + altSub +
+      (main ? '<div class="mt-5 rounded-2xl bg-surface p-4"><p class="text-sm font-semibold">¿Por qué este plan?</p><ul class="mt-2 space-y-1 text-sm text-muted">' + pl.why.map(function (w) { return '<li class="flex gap-2"><span class="text-primary-600">' + CHECK + "</span>" + esc(w) + "</li>"; }).join("") + '</ul><p class="mt-2 text-xs text-muted">Recomendación basada en tus respuestas y en criterios del equipo médico.</p></div>' +
+        '<ul class="mt-4 grid gap-2 text-sm sm:grid-cols-2"><li>✓ Revisión médica asincrónica incluida, sin costo adicional</li><li>✓ Fórmula magistral preparada para ti</li><li>✓ Seguimiento por WhatsApp</li><li>✓ Envío gratis a todo Colombia con empaque discreto</li><li>✓ Reembolso del 100 % si el médico no formula tu tratamiento</li></ul>' : "") +
+      (main ? '<button type="button" class="btn-accent mt-5 w-full !py-4 text-lg" data-buy="' + id + '" data-track="begin_checkout">' + buyText + '</button>' +
+        '<p class="mt-2 text-center text-xs text-muted">' + buySub + '</p>' + asyncNote() +
+        '<p class="mt-3 text-center text-sm"><button type="button" class="inline-flex min-h-[44px] items-center font-medium text-primary-800 underline underline-offset-2" data-plan="' + id + '">Personalizar mi plan</button></p>'
       : '<button class="btn-ghost mt-5 w-full" data-plan="' + id + '">Elegir este kit</button>') + "</article>";
   }
 
@@ -388,15 +396,15 @@
       (a.sexo === "mujer" ? "Tu perfil sugiere una caída difusa, frecuente en mujeres." : "Tu perfil sugiere una caída con patrón hereditario u hormonal, la más frecuente en hombres.");
     return '<section class="mx-auto max-w-3xl pt-6">' +
       '<button type="button" class="text-sm font-medium text-primary-800 hover:underline" data-back>← Revisar respuestas</button>' +
-      '<p class="mt-4 text-sm font-semibold text-primary-700">Tu resultado</p><h1 class="mt-1 text-3xl font-bold text-primary-950">Este es tu plan recomendado</h1>' +
-      '<p class="mt-2 text-slate-600">' + perfil + " Es una orientación, no un diagnóstico: un médico de Rogans confirma tu caso después del pago.</p>" +
-      (temporal ? '<p class="mt-3 rounded-2xl bg-amber-50 p-3 text-sm text-amber-900">Mencionaste un evento reciente (estrés, parto, dieta o enfermedad). El médico lo tendrá en cuenta, porque a veces la caída es temporal.</p>' : "") +
+      '<p class="mt-4 text-sm font-semibold text-primary-700">Tu resultado</p><h2 class="mt-1 text-3xl font-bold text-primary-950">Este es tu plan recomendado</h2>' +
+      '<p class="mt-2 text-muted">' + perfil + " Es una orientación, no un diagnóstico: un médico de Rogans confirma tu caso después del pago.</p>" +
+      (temporal ? '<p class="mt-3 rounded-2xl bg-primary-50 p-3 text-sm text-primary-900">Mencionaste un evento reciente (estrés, parto, dieta o enfermedad). El médico lo tendrá en cuenta, porque a veces la caída es temporal.</p>' : "") +
       '<div class="mt-6">' + planCard(r.main, true) + "</div>" +
       secondaryCita() +
       '<section class="mt-8"><h2 class="text-lg font-semibold">Qué pasa después de pagar</h2>' + timeline(null) + "</section>" +
       '<section class="mt-8"><h2 class="text-lg font-semibold">Otras opciones</h2><div class="mt-3 grid gap-4 sm:grid-cols-2">' + r.alts.map(function (id) { return planCard(id, false); }).join("") + "</div>" +
-      '<div class="card mt-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between"><div class="flex items-center gap-3"><span class="flex h-16 w-16 shrink-0 items-center justify-center rounded-xl bg-primary-50 text-2xl" aria-hidden="true">🏥</span><div><p class="font-semibold">Tratamiento en sede o implante capilar</p><p class="text-xs text-slate-500">Mesoterapia, PRP, fototerapia e implante capilar (desde ' + fmt(9000000) + '). Financiamos tu tratamiento médico con 0 % de interés: <a class="underline" href="' + URL_FIN + '" target="_blank" rel="noopener">solicita tu crédito</a>.</p></div></div><button class="btn-ghost" data-go="consulta">Agendar valoración</button></div></section>' +
-      magistralInfo('mt-8') + priceMatch('mt-4') + googleReviews('mt-4') + acreditaciones('mt-4 rounded-3xl bg-slate-50 p-4 sm:p-5') + trust() + testimonials(2) + "</section>";
+      '<div class="card mt-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between"><div class="flex items-center gap-3"><span class="flex h-16 w-16 shrink-0 items-center justify-center rounded-xl bg-primary-50 text-2xl" aria-hidden="true">🏥</span><div><p class="font-semibold">Tratamiento en sede o implante capilar</p><p class="text-xs text-muted">Mesoterapia, PRP, fototerapia e implante capilar (desde ' + fmt(9000000) + '). Financiamos tu tratamiento médico con 0 % de interés: <a class="underline" href="' + URL_FIN + '" target="_blank" rel="noopener">solicita tu crédito</a>.</p></div></div><button class="btn-ghost" data-go="consulta">Agendar valoración</button></div></section>' +
+      magistralInfo('mt-8') + priceMatch('mt-4') + googleReviews('mt-4') + acreditaciones('mt-4 rounded-3xl bg-surface p-4 sm:p-5') + trust() + testimonials(2) + "</section>";
   }
 
   function viewPlan() {
@@ -404,39 +412,44 @@
     setProgress(null);
     var c = state.cart, pl = PLANS[c.plan], basico = c.plan === "prev";
     if (basico) c.months = 3;
+    var kk = cartKit(), sub = c.mode === "suscripcion";
     var t = totals();
     return '<section class="pt-6"><button type="button" class="text-sm font-medium text-primary-800 hover:underline" data-go="resultado">← Volver al resultado</button>' +
-      '<h1 class="mt-4 text-2xl font-bold text-primary-950">Configura tu ' + cartKit().name + '</h1><p class="mt-1 text-sm text-slate-500">' + pl.name + " · " + pl.tag + "</p>" +
+      '<h2 class="mt-4 text-2xl font-bold text-primary-950">Configura tu ' + kk.name + '</h2><p class="mt-1 text-sm text-muted">' + pl.name + " · " + pl.tag + "</p>" +
       '<div class="mt-6 grid gap-6 lg:grid-cols-[1fr_360px]"><div class="space-y-6">' +
       '<fieldset class="card"><legend class="px-1 text-sm font-semibold">1. ¿Cómo quieres pagarlo?</legend><div class="mt-3 grid gap-3">' +
-      '<button type="button" class="opt !items-start" data-mode="unica" aria-pressed="' + (c.mode === "unica") + '"><span class="mt-0.5 h-5 w-5 shrink-0 rounded-full border-2 ' + (c.mode === "unica" ? "border-primary-600 bg-primary-600" : "border-slate-300") + '"></span><span><span class="block font-semibold">Compra única</span><span class="block text-sm text-slate-600">Pagas una vez el kit completo.</span></span></button>' +
-      '<button type="button" class="opt !items-start" data-mode="suscripcion" aria-pressed="' + (c.mode === "suscripcion") + '"><span class="mt-0.5 h-5 w-5 shrink-0 rounded-full border-2 ' + (c.mode === "suscripcion" ? "border-primary-600 bg-primary-600" : "border-slate-300") + '"></span><span><span class="block font-semibold">Suscripción mensual <span class="ml-1 rounded-full bg-primary-100 px-2 py-0.5 text-xs text-primary-800">Recomendado para no interrumpir</span></span><span class="block text-sm text-slate-600">Pagas mes a mes y recibes tu reabasto antes de que se acabe. ' + PH("condiciones de suscripción por definir") + '.</span><span class="mt-1 block text-sm">Valor mensual: ' + PRICE_TBD + "</span></span></button>" +
+      '<button type="button" class="opt !items-start" data-mode="unica" aria-pressed="' + (!sub) + '"><span class="mt-0.5 h-5 w-5 shrink-0 rounded-full border-2 ' + (!sub ? "border-primary-600 bg-primary-600" : "border-line") + '"></span><span><span class="block font-semibold">Compra única</span><span class="block text-sm text-muted">Pagas una vez el kit completo: ' + fmt(kk.price) + (kk.months ? " (" + fmt(kk.monthly) + "/mes)" : "") + '.</span></span></button>' +
+      '<button type="button" class="opt !items-start" data-mode="suscripcion" aria-pressed="' + sub + '"><span class="mt-0.5 h-5 w-5 shrink-0 rounded-full border-2 ' + (sub ? "border-primary-600 bg-primary-600" : "border-line") + '"></span><span><span class="block font-semibold">Suscripción mensual <span class="ml-1 rounded-full bg-primary-100 px-2 py-0.5 text-xs font-bold text-primary-800">−10 %</span></span><span class="block text-sm text-muted">Pagas mes a mes, con 10 % de descuento frente al pago único.</span><span class="mt-1 block text-sm" data-sub-price>Valor mensual: <strong>' + fmt(subMonthly(kk)) + (kk.months ? "/mes" : "") + "</strong>" + (kk.months ? " · " + fmt(subTotal(kk)) + " por " + kk.months + " meses" : "") + " · ahorras " + fmt(subSaving(kk)) + "</span></span></button>" +
       "</div></fieldset>" +
-      (c.mode === "unica" && !basico ? '<fieldset class="card"><legend class="px-1 text-sm font-semibold">2. Duración</legend><div class="mt-3 grid gap-3 sm:grid-cols-2">' + [6, 3].map(function (m) {
+      (!basico ? '<fieldset class="card"><legend class="px-1 text-sm font-semibold">2. Duración</legend><div class="mt-3 grid gap-3 sm:grid-cols-2">' + [6, 3].map(function (m) {
         var k = kitOf(c.plan, m);
-        return '<button type="button" class="opt flex-col !items-start" data-months="' + m + '" aria-pressed="' + (c.months === m) + '"><span class="flex w-full items-center justify-between gap-1"><span class="font-semibold">' + k.name + '</span>' + (m === 6 ? '<span class="rounded-full bg-primary-500 px-2 py-0.5 text-[10px] font-bold text-ink">Mejor valor</span>' : "") + '</span><span class="text-lg font-bold text-primary-950">' + fmt(k.monthly) + '<span class="text-xs font-normal text-slate-500">/mes</span></span><span class="text-xs text-slate-500">Total ' + fmt(k.price) + " por " + m + " meses</span></button>";
-      }).join("") + '</div><p class="mt-2 text-xs text-slate-500">Kits y precios publicados en <a class="underline" href="https://rogansya.com/alopecia-rogans/" target="_blank" rel="noopener">rogansya.com/alopecia-rogans</a>.</p></fieldset>' : "") +
-      '<fieldset class="card"><legend class="px-1 text-sm font-semibold">Tu kit incluye</legend>' + kitItemsHtml(cartKit()) + "</fieldset>" +
+        return '<button type="button" class="opt flex-col !items-start" data-months="' + m + '" aria-pressed="' + (c.months === m) + '"><span class="flex w-full items-center justify-between gap-1"><span class="font-semibold">' + k.name + '</span>' + (m === 6 ? '<span class="shrink-0 whitespace-nowrap rounded-full bg-primary-500 px-2 py-0.5 text-[10px] font-bold text-ink">Mejor valor</span>' : "") + '</span>' +
+          (sub ? '<span class="text-lg font-bold text-primary-950">' + fmt(k.subMonthly) + '<span class="text-xs font-normal text-muted">/mes</span> <span class="text-xs font-bold text-primary-800">−10 %</span></span><span class="text-xs text-muted">' + fmt(subTotal(k)) + " por " + m + " meses · ahorras " + fmt(subSaving(k)) + "</span>"
+               : '<span class="text-lg font-bold text-primary-950">' + fmt(k.monthly) + '<span class="text-xs font-normal text-muted">/mes</span></span><span class="text-xs text-muted">Total ' + fmt(k.price) + " por " + m + " meses</span>") + "</button>";
+      }).join("") + '</div><p class="mt-2 text-xs text-muted">Kits y precios publicados en <a class="underline" href="https://rogansya.com/alopecia-rogans/" target="_blank" rel="noopener">rogansya.com/alopecia-rogans</a>. La suscripción mensual tiene 10 % de descuento frente al pago único.</p></fieldset>' : "") +
+      '<fieldset class="card"><legend class="px-1 text-sm font-semibold">Tu kit incluye</legend>' + kitItemsHtml(kk) + "</fieldset>" +
       "</div>" + summary(t, true) + "</div>" + trust(true) + "</section>";
   }
 
   function totals() {
     var c = state.cart; if (!c) return null;
     var unica = c.mode === "unica", k = cartKit();
-    var lines = [{ name: k.name, detail: k.items.join(" · "), amount: unica ? k.price : null }];
-    var known = unica ? k.price : 0;
-    return { lines: lines, known: known, sub: !unica, kit: k };
+    var amount = unica ? k.price : subMonthly(k);
+    var lines = [{ name: k.name, detail: k.items.join(" · "), amount: amount }];
+    return { lines: lines, known: amount, sub: !unica, kit: k };
   }
   function summary(t, cta) {
-    var c = state.cart;
-    return '<aside class="card h-fit' + (cta ? " lg:sticky lg:top-6" : "") + '" aria-label="Resumen del pedido"><div class="flex items-start justify-between gap-3"><h2 class="font-semibold">Resumen del pedido</h2>' + (cta ? "" : '<button type="button" class="text-xs font-medium text-primary-800 underline underline-offset-2" data-go="plan">Cambiar plan</button>') + '</div><p class="text-xs text-slate-500">' + t.kit.name + " · " + (c.mode === "unica" ? "Compra única" : "Suscripción mensual") + (t.kit.months ? " · equivale a " + fmt(t.kit.monthly) + "/mes" : "") + "</p>" +
-      '<ul class="mt-3 space-y-2 text-sm">' + t.lines.map(function (l) { return '<li class="flex justify-between gap-3"><span>' + esc(l.name) + '<span class="block text-xs text-slate-500">' + esc(l.detail) + '</span></span><span class="shrink-0 font-medium">' + (l.amount != null ? fmt(l.amount) : PRICE_TBD) + "</span></li>"; }).join("") +
-      '<li class="flex justify-between border-t border-slate-100 pt-2"><span>Revisión médica asincrónica</span><span class="font-medium text-primary-700">Incluida, sin costo adicional</span></li>' +
+    var c = state.cart, k = t.kit;
+    var head = k.name + " · " + (c.mode === "unica" ? "Compra única" : "Suscripción mensual −10 %") + (k.months ? " · equivale a " + fmt(t.sub ? subMonthly(k) : k.monthly) + "/mes" : "");
+    return '<aside class="card h-fit' + (cta ? " lg:sticky lg:top-6" : "") + '" aria-label="Resumen del pedido"><div class="flex items-start justify-between gap-3"><h2 class="font-semibold">Resumen del pedido</h2>' + (cta ? "" : '<button type="button" class="text-xs font-medium text-primary-800 underline underline-offset-2" data-go="plan">Cambiar plan</button>') + '</div><p class="text-xs text-muted">' + head + "</p>" +
+      '<ul class="mt-3 space-y-2 text-sm">' + t.lines.map(function (l) { return '<li class="flex justify-between gap-3"><span>' + esc(l.name) + '<span class="block text-xs text-muted">' + esc(l.detail) + '</span></span><span class="shrink-0 font-medium">' + fmt(l.amount) + (t.sub && k.months ? "/mes" : "") + "</span></li>"; }).join("") +
+      (t.sub ? '<li class="flex justify-between text-primary-800"><span>Descuento por suscripción (−10 %)' + (k.months ? '<span class="block text-xs text-muted">' + fmt(subTotal(k)) + " por " + k.months + " meses frente a " + fmt(k.price) + "</span>" : "") + '</span><span class="shrink-0 font-medium">Ahorras ' + fmt(subSaving(k)) + "</span></li>" : "") +
+      '<li class="flex justify-between border-t border-line pt-2"><span>Revisión médica asincrónica</span><span class="font-medium text-primary-700">Incluida, sin costo adicional</span></li>' +
       '<li class="flex justify-between"><span>Envío</span><span class="font-medium text-primary-700">Gratis a todo Colombia</span></li>' +
       '<li class="flex justify-between"><span>Empaque</span><span class="font-medium">Discreto</span></li></ul>' +
-      '<div class="mt-3 flex items-end justify-between border-t border-slate-200 pt-3"><span class="font-semibold">Total</span><span class="text-right"><span class="block text-2xl font-bold text-primary-950">' + (t.sub ? PRICE_TBD : fmt(t.known)) + '</span><span class="text-xs text-slate-500">' + (t.sub ? "Valor mensual por confirmar" : "Envío gratis incluido") + "</span></span></div>" +
-      '<p class="mt-3 rounded-xl bg-primary-50 p-3 text-xs text-primary-900">Pagas hoy y un médico revisa tu caso antes del despacho. Si el médico no formula tu tratamiento, te devolvemos el 100 %.</p>' +
-      (cta ? '<button class="btn-accent mt-4 w-full !py-4 text-lg" data-go="checkout" data-track="begin_checkout">Continuar al pago</button><p class="mt-2 text-center text-xs text-slate-500">Financiación con 0 % de interés para tratamientos médicos: <a class="underline" href="' + URL_FIN + '" target="_blank" rel="noopener">solicítala aquí</a></p>' : "") + "</aside>";
+      '<div class="mt-3 flex items-end justify-between border-t border-line pt-3"><span class="font-semibold">' + (t.sub ? "Total hoy" : "Total") + '</span><span class="text-right"><span class="block text-2xl font-bold text-primary-950" data-summary-total>' + fmt(t.known) + (t.sub && k.months ? '<span class="text-sm font-semibold">/mes</span>' : "") + '</span><span class="text-xs text-muted">' + (t.sub ? "Primer mes · envío gratis incluido" : "Envío gratis incluido") + "</span></span></div>" +
+      '<p class="mt-3 rounded-xl bg-primary-50 p-3 text-xs text-primary-900">El pago se procesa al comprar. Si tras la revisión médica asincrónica (24–48 horas hábiles) el médico determina que no eres apto o no formula el tratamiento, Rogans realiza el reembolso del 100 %.</p>' +
+      (cta ? '<button class="btn-accent mt-4 w-full !py-4 text-lg" data-go="checkout" data-track="begin_checkout">Continuar al pago</button><p class="mt-2 text-center text-xs text-muted">Financiación con 0 % de interés para tratamientos médicos: <a class="underline" href="' + URL_FIN + '" target="_blank" rel="noopener">solicítala aquí</a></p>' : "") + "</aside>";
   }
 
   function viewCheckout() {
@@ -446,23 +459,23 @@
     var f = function (id, label, type, ph, extra) { return '<label class="block"><span class="label">' + label + '</span><input id="' + id + '" name="' + id + '" type="' + (type || "text") + '" class="field" placeholder="' + (ph || "") + '" value="' + esc(d[id] || "") + '" ' + (extra || "") + " required></label>"; };
     var pay = [["tarjeta", "Tarjeta débito o crédito", "Visa, Mastercard, American Express, Diners Club o Discover"], ["pse", "PSE", "Débito desde tu cuenta bancaria"], ["nequi", "Nequi", "Paga desde tu app Nequi"], ["addi", "Addi", "Paga a cuotas, sujeto a aprobación de Addi"], ["sistecredito", "Sistecrédito", "Paga a cuotas, sujeto a aprobación"]];
     return '<section class="pt-6"><button type="button" class="text-sm font-medium text-primary-800 hover:underline" data-go="plan">← Volver a tu plan</button>' +
-      '<h1 class="mt-4 text-2xl font-bold text-primary-950 sm:text-3xl">Finaliza tu compra</h1><p class="mt-1 text-sm text-slate-600">No necesitas una cita en vivo: al pagar, un médico de Rogans revisa tus respuestas de forma asincrónica antes del despacho.</p><p class="mt-1 text-sm text-slate-500">Pago simulado: este prototipo no cobra ni guarda tus datos. <button type="button" class="font-semibold text-primary-800 underline" data-fill>Llenar con datos de ejemplo</button></p>' +
+      '<h2 class="mt-4 text-2xl font-bold text-primary-950 sm:text-3xl">Finaliza tu compra</h2><p class="mt-1 text-sm text-muted">No necesitas una cita en vivo: al pagar, un médico de Rogans revisa tus respuestas de forma asincrónica antes del despacho. El pago se procesa al comprar; si el médico determina que no eres apto o no formula el tratamiento, te reembolsamos el 100 %.</p><p class="mt-1 text-sm text-muted">Pago simulado: este prototipo no cobra ni guarda tus datos. <button type="button" class="font-semibold text-primary-800 underline" data-fill>Llenar con datos de ejemplo</button></p>' +
       '<form id="checkout" class="mt-6 grid gap-6 lg:grid-cols-[1fr_360px]" novalidate><div class="space-y-6 lg:col-start-1 lg:row-start-1">' +
       '<fieldset class="card space-y-4"><legend class="px-1 font-semibold">1. Tus datos de contacto</legend><div class="grid gap-4 sm:grid-cols-2">' + f("nombre", "Nombre y apellidos", "text", "Como aparece en tu documento", 'autocomplete="name"') + f("celular", "Celular (WhatsApp)", "tel", "300 000 0000", 'autocomplete="tel" inputmode="tel"') + "</div>" + f("correo", "Correo electrónico", "email", "tu@correo.com", 'autocomplete="email"') + "</fieldset>" +
-      '<fieldset class="card space-y-4"><legend class="px-1 font-semibold">2. Datos para tu fórmula y factura</legend><p class="text-sm text-slate-600">Los pedimos solo aquí porque el médico los necesita para tu historia clínica y tu fórmula, y son obligatorios en la factura.</p><div class="grid gap-4 sm:grid-cols-3"><label class="block"><span class="label">Tipo de documento</span><select id="tipodoc" class="field"><option>Cédula de ciudadanía</option><option>Cédula de extranjería</option><option>Pasaporte</option></select></label>' + f("cedula", "Número de documento", "text", "", 'inputmode="numeric"') + f("nacimiento", "Fecha de nacimiento", "date", "") + "</div></fieldset>" +
-      '<fieldset class="card space-y-4"><legend class="px-1 font-semibold">3. Envío</legend><div class="grid gap-4 sm:grid-cols-2">' + f("ciudad", "Ciudad", "text", "Bogotá", 'autocomplete="address-level2"') + f("direccion", "Dirección", "text", "Calle, número, apto", 'autocomplete="street-address"') + '</div><p class="flex justify-between rounded-xl bg-slate-50 p-3 text-sm"><span>Costo de envío</span><span class="font-semibold text-primary-700">Gratis</span></p><p class="text-xs text-slate-500">Envío gratis a todo Colombia, con empaque discreto y entrega estimada de 1 a 3 días. También puedes recoger tu pedido en nuestro punto físico (Autopista Norte #106-71, Of. 401, Bogotá). El envío se despacha cuando el médico confirma tu caso y emite tu fórmula. ' + "</p></fieldset>" +
-      '<fieldset class="card"><legend class="px-1 font-semibold">4. Medio de pago</legend><p class="mt-1 text-sm text-slate-600">Elige cómo quieres pagar.</p><div class="mt-3 grid gap-3" role="radiogroup" aria-label="Medio de pago">' + pay.map(function (p) {
-        return '<label class="opt"><input type="radio" name="pago" value="' + p[0] + '" class="h-5 w-5 accent-primary-600" ' + (d.pago === p[0] ? "checked" : "") + '><span><span class="block font-semibold">' + p[1] + '</span><span class="block text-xs text-slate-500">' + p[2] + "</span></span></label>";
-      }).join("") + '</div><p id="pago-err" class="mt-2 hidden text-sm text-red-600">Elige un medio de pago.</p><p class="mt-3 rounded-xl bg-slate-50 p-3 text-xs text-slate-600">Financiación de tu tratamiento médico con 0 % de interés; solo necesitas tu cédula y tu número de celular. <a class="underline" href="' + URL_FIN + '" target="_blank" rel="noopener">Solicítala en rogansya.com/financiamiento</a>.</p></fieldset>' +
+      '<fieldset class="card space-y-4"><legend class="px-1 font-semibold">2. Datos para tu fórmula y factura</legend><p class="text-sm text-muted">Los pedimos solo aquí porque el médico los necesita para tu historia clínica y tu fórmula, y son obligatorios en la factura.</p><div class="grid gap-4 sm:grid-cols-3"><label class="block"><span class="label">Tipo de documento</span><select id="tipodoc" class="field"><option>Cédula de ciudadanía</option><option>Cédula de extranjería</option><option>Pasaporte</option></select></label>' + f("cedula", "Número de documento", "text", "", 'inputmode="numeric"') + f("nacimiento", "Fecha de nacimiento", "date", "") + "</div></fieldset>" +
+      '<fieldset class="card space-y-4"><legend class="px-1 font-semibold">3. Envío</legend><div class="grid gap-4 sm:grid-cols-2">' + f("ciudad", "Ciudad", "text", "Bogotá", 'autocomplete="address-level2"') + f("direccion", "Dirección", "text", "Calle, número, apto", 'autocomplete="street-address"') + '</div><p class="flex justify-between rounded-xl bg-surface p-3 text-sm"><span>Costo de envío</span><span class="font-semibold text-primary-700">Gratis</span></p><p class="text-xs text-muted">Envío gratis a todo Colombia, con empaque discreto y entrega estimada de 1 a 3 días. También puedes recoger tu pedido en nuestro punto físico (Autopista Norte #106-71, Of. 401, Bogotá). El envío se despacha cuando el médico confirma tu caso y emite tu fórmula. ' + "</p></fieldset>" +
+      '<fieldset class="card"><legend class="px-1 font-semibold">4. Medio de pago</legend><p class="mt-1 text-sm text-muted">Elige cómo quieres pagar.</p><div class="mt-3 grid gap-3" role="radiogroup" aria-label="Medio de pago">' + pay.map(function (p) {
+        return '<label class="opt"><input type="radio" name="pago" value="' + p[0] + '" class="h-5 w-5 accent-primary-600" ' + (d.pago === p[0] ? "checked" : "") + '><span><span class="block font-semibold">' + p[1] + '</span><span class="block text-xs text-muted">' + p[2] + "</span></span></label>";
+      }).join("") + '</div><p id="pago-err" class="mt-2 hidden text-sm text-red-600">Elige un medio de pago.</p><p class="mt-3 rounded-xl bg-surface p-3 text-xs text-muted">Financiación de tu tratamiento médico con 0 % de interés; solo necesitas tu cédula y tu número de celular. <a class="underline" href="' + URL_FIN + '" target="_blank" rel="noopener">Solicítala en rogansya.com/financiamiento</a>.</p></fieldset>' +
       '<fieldset class="card space-y-3 text-sm"><legend class="px-1 font-semibold">5. Autorizaciones</legend>' +
-      '<label class="flex gap-3"><input type="checkbox" id="c1581" class="mt-1 h-5 w-5 shrink-0 accent-primary-600" required><span>Autorizo a Rogans el tratamiento de mis datos personales y de salud (datos sensibles) para prestarme la atención médica, emitir mi fórmula, facturar y enviarme mi pedido, conforme a la Ley 1581 de 2012 y a la <a class="underline" href="' + URL_PRIV + '" target="_blank" rel="noopener">política de privacidad</a> de Rogans S.A.S. (NIT 901502763-4). Acepto también los <a class="underline" href="' + URL_TYC + '" target="_blank" rel="noopener">términos y condiciones</a>. ' + PH("texto propio del flujo de pago como reserva: validar con Legal") + "</span></label>" +
-      '<label class="flex gap-3"><input type="checkbox" id="ctele" class="mt-1 h-5 w-5 shrink-0 accent-primary-600" required><span>Acepto la teleconsulta asíncrona: un médico revisará mis respuestas y podrá pedirme fotos o una videollamada antes de formular. Entiendo que el cuestionario es orientativo y no es un diagnóstico. ' + PH("consentimiento de teleconsulta asíncrona: texto nuevo, validar con Legal / área médica") + "</span></label>" +
+      '<label class="flex gap-3"><input type="checkbox" id="c1581" class="mt-1 h-5 w-5 shrink-0 accent-primary-600" required><span>Autorizo a Rogans el tratamiento de mis datos personales y de salud (datos sensibles) para prestarme la atención médica, emitir mi fórmula, facturar y enviarme mi pedido, conforme a la Ley 1581 de 2012 y a la <a class="underline" href="' + URL_PRIV + '" target="_blank" rel="noopener">política de privacidad</a> de Rogans S.A.S. (NIT 901502763-4). Acepto también los <a class="underline" href="' + URL_TYC + '" target="_blank" rel="noopener">términos y condiciones</a>. Entiendo que el pago se procesa al comprar y que, si tras la revisión médica asincrónica (24–48 horas hábiles) el médico determina que no soy apto o no formula el tratamiento, Rogans realiza el reembolso del 100 %. ' + "</span></label>" +
+      '<label class="flex gap-3"><input type="checkbox" id="ctele" class="mt-1 h-5 w-5 shrink-0 accent-primary-600" required><span>Acepto la teleconsulta asíncrona: un médico revisará mis respuestas y podrá pedirme fotos o una videollamada antes de formular. Entiendo que el cuestionario es orientativo y no es un diagnóstico. ' + "</span></label>" +
       '<label class="flex gap-3"><input type="checkbox" id="cwa" class="mt-1 h-5 w-5 shrink-0 accent-primary-600"><span>Quiero recibir el seguimiento de mi tratamiento por WhatsApp. (Opcional)</span></label>' +
       '<p id="form-err" class="hidden text-sm text-red-600">Revisa los campos obligatorios y las autorizaciones.</p></fieldset>' +
-      '<div class="lg:hidden" data-pay-mobile><button type="submit" class="btn-accent w-full !py-4 text-lg">Pagar ' + (t.sub ? "" : fmt(t.known) + " ") + '<span class="text-xs font-normal">(simulado)</span></button><p class="mt-2 text-center text-xs text-slate-500">🔒 Pago simulado · No se realiza ningún cobro en este prototipo</p></div>' +
-      "</div><div class=\"h-fit lg:sticky lg:top-6 lg:col-start-2 lg:row-start-1 max-lg:order-first\">" + summary(t, false) + '<button type="submit" class="btn-accent mt-4 hidden w-full !py-4 text-lg lg:inline-flex">Pagar ' + (t.sub ? "" : fmt(t.known) + " ") + '<span class="text-xs font-normal">(simulado)</span></button><p class="mt-2 text-center text-xs text-slate-500">🔒 Pago simulado · No se realiza ningún cobro en este prototipo</p>' +
-        '<ul class="mt-3 space-y-1 text-xs text-slate-600"><li>✓ Revisión médica asincrónica antes del despacho</li><li>✓ Devolución del 100 % si el médico no formula tu tratamiento</li><li>✓ Envío gratis a todo Colombia con empaque discreto</li></ul></div></form>' +
-      '<div class="mt-6 grid gap-6 lg:grid-cols-2"><div>' + stepsAfterPay() + respaldo() + '</div><div>' + socialCompact() + magistralInfo('mt-6') + priceMatch('mt-6') + googleReviews('mt-6') + acreditaciones('mt-6 rounded-3xl bg-slate-50 p-4 sm:p-5') + faqCheckout() + "</div></div>" +
+      '<div class="lg:hidden" data-pay-mobile><button type="submit" class="btn-accent w-full !py-4 text-lg">Pagar ' + fmt(t.known) + (t.sub && t.kit.months ? "/mes" : "") + " " + '<span class="text-xs font-normal">(simulado)</span></button><p class="mt-2 text-center text-xs text-muted">🔒 Pago simulado · No se realiza ningún cobro en este prototipo</p></div>' +
+      "</div><div class=\"h-fit lg:sticky lg:top-6 lg:col-start-2 lg:row-start-1 max-lg:order-first\">" + summary(t, false) + '<button type="submit" class="btn-accent mt-4 hidden w-full !py-4 text-lg lg:inline-flex">Pagar ' + fmt(t.known) + (t.sub && t.kit.months ? "/mes" : "") + " " + '<span class="text-xs font-normal">(simulado)</span></button><p class="mt-2 text-center text-xs text-muted">🔒 Pago simulado · No se realiza ningún cobro en este prototipo</p>' +
+        '<ul class="mt-3 space-y-1 text-xs text-muted"><li>✓ Revisión médica asincrónica antes del despacho</li><li>✓ Devolución del 100 % si el médico no formula tu tratamiento</li><li>✓ Envío gratis a todo Colombia con empaque discreto</li></ul></div></form>' +
+      '<div class="mt-6 grid gap-6 lg:grid-cols-2"><div>' + stepsAfterPay() + respaldo() + '</div><div>' + socialCompact() + magistralInfo('mt-6') + priceMatch('mt-6') + googleReviews('mt-6') + acreditaciones('mt-6 rounded-3xl bg-surface p-4 sm:p-5') + faqCheckout() + "</div></div>" +
       secondaryCita() + "</section>";
   }
 
@@ -479,14 +492,14 @@
     else if (parts[0] === "checkout") html = viewCheckout();
     else if (parts[0] === "consulta") html = viewConsulta();
     else { location.replace("#q/sexo"); return; }
-    if (html) { $app.innerHTML = html; window.scrollTo(0, 0); $app.focus({ preventScroll: true }); document.title = (TITLES[parts[0]] || "Evaluación") + " · Rogans (prototipo de prueba)"; }
+    if (html) { $app.innerHTML = html; window.scrollTo(0, 0); $app.focus({ preventScroll: true }); document.title = (TITLES[parts[0]] || "Evaluación") + " · Rogans"; }
     updateCartCount();
   }
   window.addEventListener("hashchange", render);
 
   // ---------- eventos ----------
   $app.addEventListener("click", function (e) {
-    var el = e.target.closest("[data-go],[data-single],[data-multi],[data-next],[data-back],[data-back-stop],[data-buy],[data-plan],[data-rec-months],[data-mode],[data-months],[data-addon],[data-fill],[data-photos],[data-restart]");
+    var el = e.target.closest("[data-go],[data-single],[data-multi],[data-next],[data-back],[data-back-stop],[data-buy],[data-plan],[data-rec-months],[data-rec-mode],[data-mode],[data-months],[data-addon],[data-fill],[data-photos],[data-restart]");
     if (!el) return;
     var h = (location.hash || "").slice(1).split("/");
     if (el.dataset.go) { if (el.tagName === "A") return; if (el.dataset.track) track(el.dataset.track, { plan: state.cart && state.cart.plan }); go(el.dataset.go); return; }
@@ -514,9 +527,10 @@
       if (stops.length) { state.stopFrom = q3.id; track("quiz_no_apto", { motivo: stops[0], pregunta: q3.id }); save(); go("no-apto/" + stops[0]); return; }
       save(); nextFrom(q3.id); return;
     }
-    if (el.dataset.buy) { state.cart = { plan: el.dataset.buy, mode: "unica", months: (el.dataset.buy === "prev" ? 3 : (state.recMonths === 3 ? 3 : 6)), addons: [] }; track("plan_selected", { plan: el.dataset.buy, directo: true }); track("begin_checkout", { plan: el.dataset.buy, directo: true }); save(); go("checkout"); return; }
+    if (el.dataset.buy) { state.cart = { plan: el.dataset.buy, mode: state.recMode === "suscripcion" ? "suscripcion" : "unica", months: (el.dataset.buy === "prev" ? 3 : (state.recMonths === 3 ? 3 : 6)), addons: [] }; track("plan_selected", { plan: el.dataset.buy, directo: true }); track("begin_checkout", { plan: el.dataset.buy, directo: true }); save(); go("checkout"); return; }
+    if (el.dataset.recMode) { state.recMode = el.dataset.recMode === "suscripcion" ? "suscripcion" : "unica"; save(); render(); return; }
     if (el.dataset.recMonths) { state.recMonths = +el.dataset.recMonths; save(); render(); return; }
-    if (el.dataset.plan) { state.cart = { plan: el.dataset.plan, mode: "unica", months: (el.dataset.plan === "prev" ? 3 : (state.recMonths === 3 ? 3 : 6)), addons: [] }; track("plan_selected", { plan: el.dataset.plan }); save(); go("plan"); return; }
+    if (el.dataset.plan) { state.cart = { plan: el.dataset.plan, mode: state.recMode === "suscripcion" ? "suscripcion" : "unica", months: (el.dataset.plan === "prev" ? 3 : (state.recMonths === 3 ? 3 : 6)), addons: [] }; track("plan_selected", { plan: el.dataset.plan }); save(); go("plan"); return; }
     if (el.dataset.mode) { state.cart.mode = el.dataset.mode; save(); render(); return; }
     if (el.dataset.months) { state.cart.months = +el.dataset.months; save(); render(); return; }
     if (el.dataset.addon) { var a = state.cart.addons, k = a.indexOf(el.dataset.addon); k >= 0 ? a.splice(k, 1) : a.push(el.dataset.addon); save(); render(); return; }
@@ -556,8 +570,8 @@
     var resumen = Object.keys(state.answers).map(function (k) { var v = state.answers[k]; return k + ": " + (Array.isArray(v) ? v.join(", ") : v); }).join(" | ");
     var order = {
       id: id, mock: true, created_at: new Date().toISOString(), nombre: g("nombre"), plan: cartKit().name + " · " + pl.name, plan_id: c.plan,
-      modalidad: c.mode === "unica" ? "compra_unica" : "suscripcion_mensual", meses: c.mode === "unica" ? c.months : null,
-      complementos: [], kit: cartKit().name, total_conocido: tt.known, total_pendiente_precio: !!tt.sub, envio: "gratis a todo Colombia, empaque discreto (entrega estimada 1 a 3 días)",
+      modalidad: c.mode === "unica" ? "compra_unica" : "suscripcion_mensual", meses: c.months,
+      complementos: [], kit: cartKit().name, total_conocido: tt.known, total_pendiente_precio: false, suscripcion: tt.sub ? { valor_mensual: subMonthly(cartKit()), descuento: "10 %", total_periodo: subTotal(cartKit()), ahorro: subSaving(cartKit()), meses: cartKit().months || null } : null, cobro: "el pago se procesa al comprar; reembolso del 100 % si el médico no formula", envio: "gratis a todo Colombia, empaque discreto (entrega estimada 1 a 3 días)",
       medio_pago: (form.querySelector('input[name="pago"]:checked') || {}).value, pago_simulado: true,
       correo: g("correo"), celular: g("celular"), ciudad: g("ciudad"),
       documento: { tipo: g("tipodoc"), ultimos4: g("cedula").slice(-4) },
