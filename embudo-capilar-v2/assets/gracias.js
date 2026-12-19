@@ -21,7 +21,7 @@
 
   var steps = [
     ["Pago", "Pagaste tu plan. El pago queda como reserva hasta que el médico apruebe " + PH("mecanismo de reserva por confirmar con Bold/Addi", "legal") + "."],
-    ["Revisión médica", "Un médico revisa tu caso en 24 h " + PH("plazo por validar: ¿horas hábiles?", "med") + ". Teleconsulta asíncrona; puede pedirte fotos o una videollamada corta."],
+    ["Revisión médica asincrónica", "Un médico de Rogans evalúa tus respuestas sin necesidad de una cita en vivo " + PH("plazo de revisión por validar: ¿horas hábiles?", "med") + " " + PH("redacción sobre la Resolución 1644 de 2026: validar con Legal / área médica", "legal") + ". Teleconsulta asincrónica prevista en la Resolución 1644 de 2026 del Ministerio de Salud y Protección Social (arts. 18.2 y 20); puede pedirte fotos o una videollamada."],
     ["Fórmula médica", "Si el tratamiento es adecuado para ti, el médico emite tu fórmula magistral. Si sugiere un ajuste de precio y no estás de acuerdo, te devolvemos el 100 % antes del despacho. " + PH("cobertura si el médico no formula: validar con Legal", "legal") + "."],
     ["Envío", "Preparamos tu fórmula y la enviamos a todo el país desde $10.000, con entrega estimada de 1 a 3 días. También puedes recogerla en nuestro punto físico."]
   ];

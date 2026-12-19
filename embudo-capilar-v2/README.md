@@ -54,6 +54,7 @@ Ver el informe de la entrega. En corto: landing completa antes del cuestionario,
 - Ilustraciones Norwood / Ludwig (son esquemas de referencia, no diagnóstico)
 - Plazo “Un médico revisa tu caso en 24 h”: no está publicado en rogansya.com; ¿horas hábiles? (hoy el sitio dice que el médico confirma el caso antes del despacho, sin plazo)
 - Proceso de revisión médica nuevo (fotos, videollamada, teleconsulta asíncrona) y expectativas de resultados de este embudo
+- Textos que citan la Resolución 1644 de 2026 (arts. 18.2 y 20) en resultado, checkout y gracias: redacción exacta y alcance clínico de la valoración asincrónica
 - Registro médico (RETHUS) de cada profesional mostrado y su autorización para aparecer en el embudo. rogansya.com publica nombre, cargo y foto, no el registro de cada uno
 
 **Legal**
@@ -62,10 +63,13 @@ Ver el informe de la entrega. En corto: landing completa antes del cuestionario,
 - Texto de consentimiento propio del checkout nuevo: el de datos parte de la política de privacidad real, pero el flujo de pago como reserva y el contacto si no terminas la compra requieren aprobación
 - Consentimiento de teleconsulta asíncrona / consentimiento informado: no existe en rogansya.com
 - Condiciones de la suscripción mensual y de su cancelación: no existen en rogansya.com
+- Redacción legal de la mención a la Resolución 1644 de 2026 y consentimiento de teleconsulta asincrónica
 - Mecanismo de pago como reserva hasta que el médico apruebe (Bold / Addi): es una propuesta nueva
 - Reuso en el embudo de las imágenes de pacientes publicadas en rogansya.com/testimonios y de las fotos del equipo médico; lineamientos para publicidad de antes y después
 
 **Comercial**
+- Si la valoración médica asincrónica va incluida en el precio del tratamiento sin costo adicional: confirmar
+- «Envío discreto»: rogansya.com no publica que el empaque sea discreto (solo dice que las consultas se manejan con discreción). Confirmar antes de prometerlo
 - Precio de la suscripción mensual: no existe en rogansya.com (hoy se vende por tratamiento de 3 o 6 meses)
 - Costo de envío exacto por ciudad: el sitio solo publica “desde $10.000” y entrega estimada de 1 a 3 días
 - Los planes del embudo (3 meses) no coinciden con los kits publicados en rogansya.com/alopecia-rogans/ (Kit en Casa 3 meses $520.000 y 6 meses $710.000; Kit Capilar Básico $190.000). Decidir cuál precio se publica

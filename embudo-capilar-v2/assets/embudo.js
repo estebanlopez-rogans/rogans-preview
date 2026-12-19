@@ -27,7 +27,9 @@
     "tiempos de entrega por confirmar": "com",
     "cobertura si el médico no formula: validar con Legal": "legal", "reuso de estas imágenes de pacientes en el embudo: confirmar autorización con Legal": "legal",
     "registro médico de cada profesional: no está publicado en rogansya.com": "med", "texto propio del flujo de pago como reserva: validar con Legal": "legal",
-    "consentimiento de teleconsulta asíncrona: texto nuevo, validar con Legal / área médica": "legal", "garantía de resultados del plan de cápsulas: no existe en rogansya.com": "legal"
+    "consentimiento de teleconsulta asíncrona: texto nuevo, validar con Legal / área médica": "legal", "garantía de resultados del plan de cápsulas: no existe en rogansya.com": "legal",
+    "redacción sobre la Resolución 1644 de 2026: validar con Legal / área médica": "legal", "envío discreto: no está publicado en rogansya.com": "com",
+    "valoración asincrónica incluida en el precio: confirmar con Comercial": "com"
   };
   var PH = function (t, a) { return '<span class="ph" data-a="' + (a || AREA[t] || "legal") + '">[' + t + "]</span>"; };
   var PRICE_TBD = '<span class="ph" data-a="com">Precio por confirmar</span>'; // solo suscripción mensual (no existe en rogansya.com)
@@ -165,7 +167,7 @@
   function timeline(active) {
     var s = [
       ["Pago", "Pagas tu plan. El pago queda como reserva hasta que el médico apruebe " + PH("mecanismo de reserva por confirmar con Bold/Addi") + "."],
-      ["Revisión médica", "Un médico revisa tu caso en 24 h " + PH("plazo por validar: ¿horas hábiles?") + ". Teleconsulta asíncrona; puede pedirte fotos o una videollamada."],
+      ["Revisión médica asincrónica", "Un médico de Rogans evalúa tus respuestas sin necesidad de una cita en vivo; puede pedirte fotos. " + PH("plazo de revisión por validar: ¿horas hábiles?", "med")],
       ["Fórmula médica", "Si el tratamiento es adecuado para ti, el médico emite tu fórmula magistral. Si sugiere un ajuste de precio y no estás de acuerdo, te devolvemos el 100 % antes del despacho. " + PH("cobertura si el médico no formula: validar con Legal") + "."],
       ["Envío", "Preparamos tu fórmula y la enviamos a todo el país desde $10.000, con entrega estimada de 1 a 3 días. También puedes recogerla en nuestro punto físico."]
     ];
@@ -244,6 +246,60 @@
     }
   }
 
+  // ---------- piezas del flujo de compra (v2, 19-dic-2026) ----------
+  var RES1644 = "Resolución 1644 de 2026 del Ministerio de Salud y Protección Social";
+  function buyLabel(id) { return "Comprar mi tratamiento ahora — " + fmt(planTotal(id, 3)); }
+  function asyncNote() {
+    return '<div class="mt-4 rounded-2xl border border-primary-200 bg-primary-50 p-4 text-sm text-slate-700"><p class="font-semibold text-primary-950">No necesitas esperar una cita en vivo</p>' +
+      '<p class="mt-1">Al comprar, un médico de Rogans evalúa tus respuestas de forma asincrónica y valida o prescribe tu fórmula antes del despacho, sin interacción en tiempo real. La ' + RES1644 + ' permite la teleconsulta asincrónica interactiva (art. 18.2) y la prescripción de medicamentos en teleconsulta (art. 20). ' + PH("redacción sobre la Resolución 1644 de 2026: validar con Legal / área médica") + "</p></div>";
+  }
+  function secondaryCita(extra) {
+    return '<aside class="mt-5 rounded-2xl border border-slate-200 bg-slate-50 p-4 text-sm text-slate-600" aria-label="Otra opción: cita médica en vivo" data-secondary-cita>' +
+      '<p class="font-medium text-slate-700">¿Prefieres hablar con un médico por videollamada antes de comprar?</p>' +
+      '<p class="mt-1">Puedes agendar una cita médica por videollamada por <strong>$50.000</strong>, redimibles en tu primer tratamiento. Es una opción aparte: si compras ahora, un médico revisa tus respuestas de forma asincrónica antes del despacho.</p>' +
+      '<button type="button" class="mt-2 text-sm font-medium text-slate-600 underline underline-offset-2 hover:text-ink" data-go="consulta"' + (extra || "") + '>Agendar cita por videollamada ($50.000)</button></aside>';
+  }
+  function teamStrip() {
+    var d = [["Ana Milena Cáceres", "Médica tricóloga", "ana-milena-caceres"], ["Anamaria Romero", "Médica tricóloga", "anamaria-romero"], ["Camilo Mateus", "Médico esteticista", "camilo-mateus"], ["Jennifer Prada", "Dermatología", "jennifer-prada"], ["María Farias", "Dermatología", "maria-farias"]];
+    return '<ul class="mt-3 flex flex-wrap justify-center gap-3">' + d.map(function (x) { return '<li class="w-[30%] text-center sm:w-[17%]"><img src="../assets/img/medicos/' + x[2] + '.webp" alt="' + x[0] + ", " + x[1] + '" width="320" height="400" loading="lazy" class="mx-auto aspect-[4/5] w-full rounded-xl object-cover"><p class="mt-1 text-xs font-semibold leading-tight">' + x[0] + '</p><p class="text-[11px] leading-tight text-slate-500">' + x[1] + "</p></li>"; }).join("") + "</ul>";
+  }
+  function socialCompact() {
+    var t = [["David Vera", "david-vera"], ["Irma Cortez", "irma-cortez"], ["Edgar Muñoz", "edgar-munoz"]];
+    return '<section class="card mt-6" aria-labelledby="ck-social" data-checkout-social><h2 id="ck-social" class="font-semibold">Te acompaña el equipo médico de Rogans</h2>' + teamStrip() +
+      '<p class="mt-4 text-sm font-semibold">Casos de pacientes publicados por Rogans</p><div class="mt-2 grid grid-cols-3 gap-2">' + t.map(function (x) { return '<figure class="overflow-hidden rounded-xl border border-slate-200"><img src="../assets/img/testimonios/' + x[1] + '.webp" alt="Testimonio de ' + x[0] + ' en tratamiento capilar de Rogans" width="800" height="536" loading="lazy" class="aspect-[800/536] w-full object-cover"><figcaption class="p-1.5 text-[11px] leading-tight"><strong>' + x[0] + '</strong><span class="block text-slate-500">Tratamiento capilar</span></figcaption></figure>'; }).join("") + "</div>" +
+      '<p class="mt-2 text-xs text-slate-500">Testimonios publicados en <a class="underline" href="https://rogansya.com/testimonios/" target="_blank" rel="noopener">rogansya.com/testimonios</a>. Los resultados son individuales y pueden variar. ' + PH("reuso de estas imágenes de pacientes en el embudo: confirmar autorización con Legal") + "</p></section>";
+  }
+  function stepsAfterPay() {
+    var st = [
+      ["Revisión médica asincrónica", "Un médico de Rogans revisa tus respuestas sin necesidad de una cita en vivo y puede pedirte fotos. Teleconsulta asincrónica prevista en la " + RES1644 + " (arts. 18.2 y 20). " + PH("redacción sobre la Resolución 1644 de 2026: validar con Legal / área médica")],
+      ["Fórmula validada", "Si el tratamiento es adecuado para ti, el médico valida o prescribe tu fórmula. Si sugiere un ajuste de precio y no estás de acuerdo, te devolvemos el 100 % antes del despacho. " + PH("cobertura si el médico no formula: validar con Legal")],
+      ["Envío o recogida", "Enviamos tu pedido a todo el país, con entrega estimada de 1 a 3 días, o lo recoges en nuestra sede de Bogotá (Autopista Norte #106-71, Of. 401)."]
+    ];
+    return '<section class="card mt-6" aria-labelledby="ck-pasos" data-checkout-pasos><h2 id="ck-pasos" class="font-semibold">Qué pasa después de pagar</h2><ol class="mt-4 space-y-4">' + st.map(function (x, i) {
+      return '<li class="flex gap-3"><span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary-500 text-sm font-bold text-ink">' + (i + 1) + '</span><div><p class="text-sm font-semibold text-primary-950">' + x[0] + '</p><p class="mt-0.5 text-xs text-slate-600">' + x[1] + "</p></div></li>"; }).join("") + "</ol></section>";
+  }
+  function respaldo() {
+    var it = [
+      ["IPS habilitada y vigilada", "Habilitada por la Secretaría Distrital de Salud de Bogotá y vigilada por Supersalud."],
+      ["Medicamentos magistrales", "Certificación INVIMA en Buenas Prácticas de Elaboración (BPE)."],
+      ["Sede física en Bogotá", "Autopista Norte # 106-71, Piso 4, Of. 401. Rogans S.A.S., NIT 901502763-4."],
+      ["Devolución antes del despacho", "Si el médico ajusta el precio y no estás de acuerdo, te devolvemos el 100 % antes del despacho."],
+      ["Garantía legal y retracto", 'Ley 1480 de 2011, salvo las excepciones legales. <a class="underline" href="' + URL_DEV + '" target="_blank" rel="noopener">Ver política</a>.']
+    ];
+    return '<section class="card mt-6" aria-labelledby="ck-respaldo" data-checkout-respaldo><h2 id="ck-respaldo" class="font-semibold">Respaldo de Rogans</h2><ul class="mt-3 space-y-3">' + it.map(function (x) {
+      return '<li class="flex gap-2 text-sm"><span class="mt-0.5 text-primary-700">' + CHECK + '</span><span><strong>' + x[0] + '.</strong> <span class="text-slate-600">' + x[1] + "</span></span></li>"; }).join("") + "</ul></section>";
+  }
+  function faqCheckout() {
+    var q = [
+      ["¿Por qué no necesito cita en video?", "Porque al comprar, un médico de Rogans evalúa tus respuestas de forma asincrónica y valida o prescribe la fórmula antes del despacho, sin interacción en tiempo real. La " + RES1644 + " permite la teleconsulta asincrónica interactiva (art. 18.2) y la prescripción en teleconsulta (art. 20). Si prefieres hablar por video primero, puedes agendar una cita por videollamada por $50.000, redimibles en tu primer tratamiento. " + PH("redacción sobre la Resolución 1644 de 2026: validar con Legal / área médica")],
+      ["¿Qué pasa si el médico ajusta mi tratamiento?", "Antes del envío, el médico de Rogans confirma tu caso y emite la receta. Si sugiere un ajuste que cambia el precio y no estás de acuerdo, te devolvemos el 100 % antes del despacho. " + PH("cobertura si el médico no formula: validar con Legal")],
+      ["¿Cuándo veo resultados?", "Es probable que a partir del tercer mes empieces a notar algunos cambios, y después del quinto mes los resultados serán más evidentes. Cada persona es diferente. Los medicamentos pueden tener efectos secundarios, pero menos del 3 % de los pacientes los presenta y, si ocurren, son reversibles al suspender el tratamiento o bajar la dosis."],
+      ["¿El envío es discreto?", "En Rogans las consultas se manejan con discreción y confidencialidad. Hacemos envíos a todo el país desde $10.000, con entrega estimada de 1 a 3 días, o puedes recoger tu pedido en nuestra sede de Bogotá. " + PH("envío discreto: no está publicado en rogansya.com", "com")]
+    ];
+    return '<section class="card mt-6" aria-labelledby="ck-faq" data-checkout-faq><h2 id="ck-faq" class="font-semibold">Preguntas rápidas</h2><div class="mt-2 divide-y divide-slate-100">' + q.map(function (x) {
+      return '<details class="group py-3"><summary class="flex cursor-pointer list-none items-center justify-between gap-3 text-sm font-medium">' + x[0] + '<span class="text-primary-700 transition group-open:rotate-45" aria-hidden="true">+</span></summary><p class="mt-2 text-sm text-slate-600">' + x[1] + "</p></details>"; }).join("") + "</div></section>";
+  }
+
   function viewNoApto(reason) {
     setProgress(null);
     var s = STOP[reason] || STOP.condicion;
@@ -271,8 +327,11 @@
       '<div class="mt-3 flex items-start justify-between gap-4"><div><h2 class="text-xl font-bold text-primary-950">' + pl.name + '</h2><p class="text-sm text-slate-500">' + pl.tag + '</p></div><div class="text-right"><p class="text-2xl font-bold text-primary-950">' + fmt(total) + '</p><p class="text-xs text-slate-500">3 meses · ' + fmt(total / 3) + "/mes</p></div></div>" +
       '<ul class="mt-4 space-y-3">' + pl.items.map(function (i) { return '<li class="flex items-center gap-3">' + productThumb(i) + '<div><p class="text-sm font-semibold">' + P[i].name + '</p><p class="text-xs text-slate-500">' + P[i].short + " · " + unitLabel(i, 3) + " · " + fmt(unitPrice(i, 3)) + (P[i].rx ? ' · <span class="text-primary-800">requiere fórmula médica</span>' : "") + "</p></div></li>"; }).join("") + "</ul>" +
       (main ? '<div class="mt-5 rounded-2xl bg-slate-50 p-4"><p class="text-sm font-semibold">¿Por qué este plan?</p><ul class="mt-2 space-y-1 text-sm text-slate-600">' + pl.why.map(function (w) { return '<li class="flex gap-2"><span class="text-primary-600">' + CHECK + "</span>" + esc(w) + "</li>"; }).join("") + '</ul><p class="mt-2 text-xs text-slate-500">Recomendación basada en tus respuestas y en criterios del equipo médico ' + PH("pendiente validación del área médica") + ".</p></div>" +
-        '<ul class="mt-4 grid gap-2 text-sm sm:grid-cols-2"><li>✓ Revisión médica en 24 h incluida</li><li>✓ Fórmula magistral preparada para ti</li><li>✓ Seguimiento por WhatsApp</li><li>✓ Devolución del 100 % antes del despacho si no aceptas un ajuste de precio</li></ul>' : "") +
-      '<button class="' + (main ? "btn-primary" : "btn-ghost") + ' mt-5 w-full" data-plan="' + id + '">' + (main ? "Empezar mi plan" : "Elegir este plan") + "</button></article>";
+        '<ul class="mt-4 grid gap-2 text-sm sm:grid-cols-2"><li>✓ Revisión médica asincrónica incluida</li><li>✓ Fórmula magistral preparada para ti</li><li>✓ Seguimiento por WhatsApp</li><li>✓ Devolución del 100 % antes del despacho si no aceptas un ajuste de precio</li></ul>' : "") +
+      (main ? '<button type="button" class="btn-accent mt-5 w-full !py-4 text-lg" data-buy="' + id + '" data-track="begin_checkout">' + buyLabel(id) + '</button>' +
+        '<p class="mt-2 text-center text-xs text-slate-500">Compra única, 3 meses · + envío desde $10.000</p>' + asyncNote() +
+        '<p class="mt-3 text-center text-sm"><button type="button" class="font-medium text-primary-800 underline underline-offset-2" data-plan="' + id + '">Cambiar duración, complementos o ver la suscripción</button></p>'
+      : '<button class="btn-ghost mt-5 w-full" data-plan="' + id + '">Elegir este plan</button>') + "</article>";
   }
 
   function viewResultado() {
@@ -286,10 +345,10 @@
     return '<section class="mx-auto max-w-3xl pt-6">' +
       '<button type="button" class="text-sm font-medium text-primary-800 hover:underline" data-back>← Revisar respuestas</button>' +
       '<p class="mt-4 text-sm font-semibold text-primary-700">Tu resultado</p><h1 class="mt-1 text-3xl font-bold text-primary-950">Este es tu plan recomendado</h1>' +
-      '<p class="mt-2 text-slate-600">' + perfil + " Es una orientación, no un diagnóstico: un médico de Rogans confirma tu caso en 24 h después del pago.</p>" +
+      '<p class="mt-2 text-slate-600">' + perfil + " Es una orientación, no un diagnóstico: un médico de Rogans confirma tu caso después del pago.</p>" +
       (temporal ? '<p class="mt-3 rounded-2xl bg-amber-50 p-3 text-sm text-amber-900">Mencionaste un evento reciente (estrés, parto, dieta o enfermedad). El médico lo tendrá en cuenta, porque a veces la caída es temporal.</p>' : "") +
       '<div class="mt-6">' + planCard(r.main, true) + "</div>" +
-      '<div class="mt-4 flex flex-col items-center gap-1 text-center"><button class="text-sm font-semibold text-primary-800 underline" data-go="consulta">Prefiero una consulta médica en vivo</button><span class="text-xs text-slate-500">Presencial gratis · Teleconsulta $50.000 redimibles</span></div>' +
+      secondaryCita() +
       '<section class="mt-8"><h2 class="text-lg font-semibold">Qué pasa después de pagar</h2>' + timeline(null) + "</section>" +
       '<section class="mt-8"><h2 class="text-lg font-semibold">Otras opciones</h2><div class="mt-3 grid gap-4 sm:grid-cols-2">' + r.alts.map(function (id) { return planCard(id, false); }).join("") + "</div>" +
       '<div class="card mt-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between"><div class="flex items-center gap-3"><span class="flex h-16 w-16 shrink-0 items-center justify-center rounded-xl bg-primary-50 text-2xl" aria-hidden="true">🏥</span><div><p class="font-semibold">Tratamiento en sede o implante capilar</p><p class="text-xs text-slate-500">Mesoterapia, PRP, fototerapia e implante capilar (desde ' + fmt(9000000) + '). Financiamos tu tratamiento médico con 0 % de interés: <a class="underline" href="' + URL_FIN + '" target="_blank" rel="noopener">solicita tu crédito</a>.</p></div></div><button class="btn-ghost" data-go="consulta">Agendar valoración</button></div></section>' +
@@ -330,13 +389,13 @@
   }
   function summary(t, cta) {
     var c = state.cart;
-    return '<aside class="card h-fit' + (cta ? " lg:sticky lg:top-6" : "") + '" aria-label="Resumen del pedido"><h2 class="font-semibold">Resumen del pedido</h2><p class="text-xs text-slate-500">' + PLANS[c.plan].name + " · " + (c.mode === "unica" ? "Compra única, " + c.months + " meses" : "Suscripción mensual") + "</p>" +
+    return '<aside class="card h-fit' + (cta ? " lg:sticky lg:top-6" : "") + '" aria-label="Resumen del pedido"><div class="flex items-start justify-between gap-3"><h2 class="font-semibold">Resumen del pedido</h2>' + (cta ? "" : '<button type="button" class="text-xs font-medium text-primary-800 underline underline-offset-2" data-go="plan">Cambiar plan</button>') + '</div><p class="text-xs text-slate-500">' + PLANS[c.plan].name + " · " + (c.mode === "unica" ? "Compra única, " + c.months + " meses" : "Suscripción mensual") + "</p>" +
       '<ul class="mt-3 space-y-2 text-sm">' + t.lines.map(function (l) { return '<li class="flex justify-between gap-3"><span>' + esc(l.name) + '<span class="block text-xs text-slate-500">' + esc(l.detail) + '</span></span><span class="shrink-0 font-medium">' + (l.amount != null ? fmt(l.amount) : PRICE_TBD) + "</span></li>"; }).join("") +
-      '<li class="flex justify-between border-t border-slate-100 pt-2"><span>Revisión médica (teleconsulta)</span><span class="font-medium text-primary-700">Incluida</span></li>' +
+      '<li class="flex justify-between border-t border-slate-100 pt-2"><span>Revisión médica asincrónica</span><span class="font-medium text-primary-700">Incluida</span></li>' +
       '<li class="flex justify-between"><span>Envío</span><span class="font-medium">Desde $10.000</span></li></ul>' +
       '<div class="mt-3 flex items-end justify-between border-t border-slate-200 pt-3"><span class="font-semibold">Total</span><span class="text-right"><span class="block text-2xl font-bold text-primary-950">' + (t.sub ? PRICE_TBD : fmt(t.known)) + '</span><span class="text-xs text-slate-500">' + (t.sub ? "Primer mes + complementos " + fmt(t.known) + " + envío desde $10.000" : "+ envío desde $10.000") + "</span></span></div>" +
       '<p class="mt-3 rounded-xl bg-primary-50 p-3 text-xs text-primary-900">Pagas hoy y un médico revisa tu caso antes del despacho. Si sugiere un ajuste de precio y no estás de acuerdo, te devolvemos el 100 % antes del despacho. ' + PH("cobertura si el médico no formula: validar con Legal") + ".</p>" +
-      (cta ? '<button class="btn-primary mt-4 w-full" data-go="checkout" data-track="begin_checkout">Continuar al pago</button><p class="mt-2 text-center text-xs text-slate-500">Financiación con 0 % de interés para tratamientos médicos: <a class="underline" href="' + URL_FIN + '" target="_blank" rel="noopener">solicítala aquí</a></p>' : "") + "</aside>";
+      (cta ? '<button class="btn-accent mt-4 w-full !py-4 text-lg" data-go="checkout" data-track="begin_checkout">Continuar al pago</button><p class="mt-2 text-center text-xs text-slate-500">Financiación con 0 % de interés para tratamientos médicos: <a class="underline" href="' + URL_FIN + '" target="_blank" rel="noopener">solicítala aquí</a></p>' : "") + "</aside>";
   }
 
   function viewCheckout() {
@@ -346,21 +405,24 @@
     var f = function (id, label, type, ph, extra) { return '<label class="block"><span class="label">' + label + '</span><input id="' + id + '" name="' + id + '" type="' + (type || "text") + '" class="field" placeholder="' + (ph || "") + '" value="' + esc(d[id] || "") + '" ' + (extra || "") + " required></label>"; };
     var pay = [["tarjeta", "Tarjeta débito o crédito", "Visa, Mastercard, American Express, Diners Club o Discover"], ["pse", "PSE", "Débito desde tu cuenta bancaria"], ["nequi", "Nequi", "Paga desde tu app Nequi"], ["addi", "Addi", "Paga a cuotas, sujeto a aprobación de Addi"], ["sistecredito", "Sistecrédito", "Paga a cuotas, sujeto a aprobación"]];
     return '<section class="pt-6"><button type="button" class="text-sm font-medium text-primary-800 hover:underline" data-go="plan">← Volver a tu plan</button>' +
-      '<h1 class="mt-4 text-2xl font-bold text-primary-950">Finaliza tu pedido</h1><p class="text-sm text-slate-500">Pago simulado: este prototipo no cobra ni guarda tus datos. <button type="button" class="font-semibold text-primary-800 underline" data-fill>Llenar con datos de ejemplo</button></p>' +
-      '<form id="checkout" class="mt-6 grid gap-6 lg:grid-cols-[1fr_360px]" novalidate><div class="space-y-6">' +
+      '<h1 class="mt-4 text-2xl font-bold text-primary-950 sm:text-3xl">Finaliza tu compra</h1><p class="mt-1 text-sm text-slate-600">No necesitas una cita en vivo: al pagar, un médico de Rogans revisa tus respuestas de forma asincrónica antes del despacho.</p><p class="mt-1 text-sm text-slate-500">Pago simulado: este prototipo no cobra ni guarda tus datos. <button type="button" class="font-semibold text-primary-800 underline" data-fill>Llenar con datos de ejemplo</button></p>' +
+      '<form id="checkout" class="mt-6 grid gap-6 lg:grid-cols-[1fr_360px]" novalidate><div class="space-y-6 lg:col-start-1 lg:row-start-1">' +
       '<fieldset class="card space-y-4"><legend class="px-1 font-semibold">1. Tus datos de contacto</legend><div class="grid gap-4 sm:grid-cols-2">' + f("nombre", "Nombre y apellidos", "text", "Como aparece en tu documento", 'autocomplete="name"') + f("celular", "Celular (WhatsApp)", "tel", "300 000 0000", 'autocomplete="tel" inputmode="tel"') + "</div>" + f("correo", "Correo electrónico", "email", "tu@correo.com", 'autocomplete="email"') + "</fieldset>" +
       '<fieldset class="card space-y-4"><legend class="px-1 font-semibold">2. Datos para tu fórmula y factura</legend><p class="text-sm text-slate-600">Los pedimos solo aquí porque el médico los necesita para tu historia clínica y tu fórmula, y son obligatorios en la factura.</p><div class="grid gap-4 sm:grid-cols-3"><label class="block"><span class="label">Tipo de documento</span><select id="tipodoc" class="field"><option>Cédula de ciudadanía</option><option>Cédula de extranjería</option><option>Pasaporte</option></select></label>' + f("cedula", "Número de documento", "text", "", 'inputmode="numeric"') + f("nacimiento", "Fecha de nacimiento", "date", "") + "</div></fieldset>" +
       '<fieldset class="card space-y-4"><legend class="px-1 font-semibold">3. Envío</legend><div class="grid gap-4 sm:grid-cols-2">' + f("ciudad", "Ciudad", "text", "Bogotá", 'autocomplete="address-level2"') + f("direccion", "Dirección", "text", "Calle, número, apto", 'autocomplete="street-address"') + '</div><p class="flex justify-between rounded-xl bg-slate-50 p-3 text-sm"><span>Costo de envío</span><span class="font-semibold">Desde $10.000</span></p><p class="text-xs text-slate-500">Envíos a todo el país, con entrega estimada de 1 a 3 días. También puedes recoger tu pedido en nuestro punto físico (Autopista Norte #106-71, Of. 401, Bogotá). El envío se despacha cuando el médico confirma tu caso y emite tu fórmula. ' + PH("costo exacto por ciudad: el sitio solo publica «desde $10.000»", "com") + "</p></fieldset>" +
       '<fieldset class="card"><legend class="px-1 font-semibold">4. Medio de pago</legend><p class="mt-1 text-sm text-slate-600">Elige cómo quieres pagar.</p><div class="mt-3 grid gap-3" role="radiogroup" aria-label="Medio de pago">' + pay.map(function (p) {
         return '<label class="opt"><input type="radio" name="pago" value="' + p[0] + '" class="h-5 w-5 accent-primary-600" ' + (d.pago === p[0] ? "checked" : "") + '><span><span class="block font-semibold">' + p[1] + '</span><span class="block text-xs text-slate-500">' + p[2] + "</span></span></label>";
-      }).join("") + '</div><p id="pago-err" class="mt-2 hidden text-sm text-red-600">Elige un medio de pago.</p></fieldset>' +
+      }).join("") + '</div><p id="pago-err" class="mt-2 hidden text-sm text-red-600">Elige un medio de pago.</p><p class="mt-3 rounded-xl bg-slate-50 p-3 text-xs text-slate-600">Financiación de tu tratamiento médico con 0 % de interés; solo necesitas tu cédula y tu número de celular. <a class="underline" href="' + URL_FIN + '" target="_blank" rel="noopener">Solicítala en rogansya.com/financiamiento</a>.</p></fieldset>' +
       '<fieldset class="card space-y-3 text-sm"><legend class="px-1 font-semibold">5. Autorizaciones</legend>' +
       '<label class="flex gap-3"><input type="checkbox" id="c1581" class="mt-1 h-5 w-5 shrink-0 accent-primary-600" required><span>Autorizo a Rogans el tratamiento de mis datos personales y de salud (datos sensibles) para prestarme la atención médica, emitir mi fórmula, facturar y enviarme mi pedido, conforme a la Ley 1581 de 2012 y a la <a class="underline" href="' + URL_PRIV + '" target="_blank" rel="noopener">política de privacidad</a> de Rogans S.A.S. (NIT 901502763-4). Acepto también los <a class="underline" href="' + URL_TYC + '" target="_blank" rel="noopener">términos y condiciones</a>. ' + PH("texto propio del flujo de pago como reserva: validar con Legal") + "</span></label>" +
       '<label class="flex gap-3"><input type="checkbox" id="ctele" class="mt-1 h-5 w-5 shrink-0 accent-primary-600" required><span>Acepto la teleconsulta asíncrona: un médico revisará mis respuestas y podrá pedirme fotos o una videollamada antes de formular. Entiendo que el cuestionario es orientativo y no es un diagnóstico. ' + PH("consentimiento de teleconsulta asíncrona: texto nuevo, validar con Legal / área médica") + "</span></label>" +
       '<label class="flex gap-3"><input type="checkbox" id="cwa" class="mt-1 h-5 w-5 shrink-0 accent-primary-600"><span>Quiero recibir el seguimiento de mi tratamiento por WhatsApp. (Opcional)</span></label>' +
       '<p id="form-err" class="hidden text-sm text-red-600">Revisa los campos obligatorios y las autorizaciones.</p></fieldset>' +
-      "</div><div class=\"h-fit lg:sticky lg:top-6\">" + summary(t, false) + '<button type="submit" class="btn-primary mt-4 w-full">Pagar ' + (t.sub ? "" : fmt(t.known) + " ") + '<span class="text-xs font-normal">(simulado)</span></button><p class="mt-2 text-center text-xs text-slate-500">🔒 Pago seguro · No se realiza ningún cobro en este prototipo</p></div></form>' +
-      trust(true) + "</section>";
+      '<div class="lg:hidden" data-pay-mobile><button type="submit" class="btn-accent w-full !py-4 text-lg">Pagar ' + (t.sub ? "" : fmt(t.known) + " ") + '<span class="text-xs font-normal">(simulado)</span></button><p class="mt-2 text-center text-xs text-slate-500">🔒 Pago simulado · No se realiza ningún cobro en este prototipo</p></div>' +
+      "</div><div class=\"h-fit lg:sticky lg:top-6 lg:col-start-2 lg:row-start-1 max-lg:order-first\">" + summary(t, false) + '<button type="submit" class="btn-accent mt-4 hidden w-full !py-4 text-lg lg:inline-flex">Pagar ' + (t.sub ? "" : fmt(t.known) + " ") + '<span class="text-xs font-normal">(simulado)</span></button><p class="mt-2 text-center text-xs text-slate-500">🔒 Pago simulado · No se realiza ningún cobro en este prototipo</p>' +
+        '<ul class="mt-3 space-y-1 text-xs text-slate-600"><li>✓ Revisión médica asincrónica antes del despacho</li><li>✓ Devolución del 100 % antes del despacho si no aceptas un ajuste de precio</li><li>✓ Envío a todo el país desde $10.000, entrega estimada 1 a 3 días</li></ul></div></form>' +
+      '<div class="mt-6 grid gap-6 lg:grid-cols-2"><div>' + stepsAfterPay() + respaldo() + '</div><div>' + socialCompact() + faqCheckout() + "</div></div>" +
+      secondaryCita() + "</section>";
   }
 
   // ---------- router ----------
@@ -383,7 +445,7 @@
 
   // ---------- eventos ----------
   $app.addEventListener("click", function (e) {
-    var el = e.target.closest("[data-go],[data-single],[data-multi],[data-next],[data-back],[data-back-stop],[data-plan],[data-mode],[data-months],[data-addon],[data-fill],[data-photos],[data-restart]");
+    var el = e.target.closest("[data-go],[data-single],[data-multi],[data-next],[data-back],[data-back-stop],[data-buy],[data-plan],[data-mode],[data-months],[data-addon],[data-fill],[data-photos],[data-restart]");
     if (!el) return;
     var h = (location.hash || "").slice(1).split("/");
     if (el.dataset.go) { if (el.tagName === "A") return; if (el.dataset.track) track(el.dataset.track, { plan: state.cart && state.cart.plan }); go(el.dataset.go); return; }
@@ -411,6 +473,7 @@
       if (stops.length) { state.stopFrom = q3.id; track("quiz_no_apto", { motivo: stops[0], pregunta: q3.id }); save(); go("no-apto/" + stops[0]); return; }
       save(); nextFrom(q3.id); return;
     }
+    if (el.dataset.buy) { state.cart = { plan: el.dataset.buy, mode: "unica", months: 3, addons: [] }; track("plan_selected", { plan: el.dataset.buy, directo: true }); track("begin_checkout", { plan: el.dataset.buy, directo: true }); save(); go("checkout"); return; }
     if (el.dataset.plan) { state.cart = { plan: el.dataset.plan, mode: "unica", months: 3, addons: [] }; track("plan_selected", { plan: el.dataset.plan }); save(); go("plan"); return; }
     if (el.dataset.mode) { state.cart.mode = el.dataset.mode; save(); render(); return; }
     if (el.dataset.months) { state.cart.months = +el.dataset.months; save(); render(); return; }
