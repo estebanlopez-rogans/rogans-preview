@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="es-CO">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Pendientes de validación · Embudo Control de Peso GLP-1 (Rogans)</title>
+  <meta name="description" content="Checklist interno de validación comercial, médica y legal para el embudo de control de peso con semaglutida y tirzepatida.">
+  <link rel="canonical" href="https://estebanlopez-rogans.github.io/rogans-preview/embudo-peso-glp1/validacion/">
+  <meta name="theme-color" content="#00D0C0">
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="../assets/styles.css">
+</head>
+<body class="bg-white text-ink font-sans antialiased">
+  <header class="border-b border-line bg-white">
+    <div class="mx-auto max-w-4xl flex items-center justify-between gap-3 px-4 h-14">
+      <a href="../" class="flex items-center" aria-label="Volver a la landing"><img src="../assets/logo-header.svg" alt="Rogans Care" width="101" height="33" class="h-8 w-auto"></a>
+      <a href="../" class="text-sm font-semibold text-primary-700 hover:underline">← Volver a la vista previa</a>
+    </div>
+  </header>
+
+  <main class="mx-auto max-w-4xl px-4 py-10">
+    <p class="text-xs font-semibold uppercase tracking-wide text-primary-700">Uso interno · No indexable</p>
+    <h1 class="mt-2 text-3xl font-bold text-ink">Checklist de validación antes de producción</h1>
+    <p class="mt-2 text-sm text-muted">
+      Esta vista previa (<code class="font-mono text-xs">embudo-peso-glp1</code>) usa únicamente precios y servicios ya publicados en <strong>rogansya.com</strong>. Antes de pasar a <code class="font-mono text-xs">RogansDev/rogans-wp</code> y publicar en vivo, el equipo debe validar los siguientes puntos:
+    </p>
+
+    <div class="mt-8 space-y-6">
+      <section class="card">
+        <h2 class="text-lg font-bold text-ink">1. Validación Comercial (William Cubides / Esteban)</h2>
+        <ul class="mt-3 space-y-2 text-sm text-muted">
+          <li>• <strong>Precios y estructura de paquetes GLP-1:</strong> hoy no existen precios publicados de planes mensuales de semaglutida ni tirzepatida en <code class="font-mono text-xs">rogansya.com</code> ni en <code class="font-mono text-xs">rogans-wp</code>. Definir si se venderá como membresía mensual, paquete trimestral, o consulta + formulación externa (ej. Farminova).</li>
+          <li>• <strong>Homologación de precios de paneles de laboratorio:</strong> en <code class="font-mono text-xs">rogansya.com</code> actualmente el panel <a class="underline text-primary-700" href="https://rogansya.com/examenes-medicos/tirzepatida/" rel="noopener">(GLP-1) Tirzepatida (11 pruebas)</a> figura en <strong>$135.800 COP</strong>, mientras que el panel <a class="underline text-primary-700" href="https://rogansya.com/examenes-medicos/semaglutida/" rel="noopener">Semaglutida (10 pruebas)</a> figura en <strong>$250.000 COP</strong>. Confirmar si ambos precios son vigentes o si debe unificarse la tarifa.</li>
+          <li>• <strong>Precio de consulta inicial y nutrición:</strong> la landing muestra la tarifa vigente de Medicina General (<strong>$79.000 COP</strong>, regular $110.000 COP). Confirmar si la valoración de control de peso usará esa tarifa, Medicina Interna o un paquete con Nutrición.</li>
+          <li>• <strong>Integración Odoo / UTM / WooCommerce:</strong> definir formulario de captura o flujo de pago directo antes de migrar a WordPress.</li>
+        </ul>
+      </section>
+
+      <section class="card">
+        <h2 class="text-lg font-bold text-ink">2. Validación Médica (Dirección Médica Rogans)</h2>
+        <ul class="mt-3 space-y-2 text-sm text-muted">
+          <li>• <strong>Criterios de elegibilidad por IMC:</strong> confirmar los umbrales orientativos usados en el cuestionario (IMC ≥ 30 o IMC ≥ 27 con comorbilidades) y las comorbilidades incluidas.</li>
+          <li>• <strong>Tamizaje de contraindicaciones (Paso 5):</strong> validar la lista de banderas rojas (embarazo/lactancia, carcinoma medular de tiroides / MEN2, pancreatitis, diabetes tipo 1, TCA activo) y si se deben añadir otras (ej. insuficiencia renal/hepática severa, gastroparesia).</li>
+          <li>• <strong>Equipo médico mostrado:</strong> actualmente se listan Ana María Romero (Médica General), Paula Pinilla (Nutricionista) y Diana Córdoba (Psicóloga), tomadas de <code class="font-mono text-xs">rogansya.com/nutricion/</code>. Confirmar qué médicos (incluyendo Medicina Interna / Endocrinología) liderarán el programa GLP-1.</li>
+          <li>• <strong>Protocolo de exámenes obligatorios:</strong> confirmar si los exámenes son requisito obligatorio previo a la primera consulta o posteriores a la orden médica.</li>
+        </ul>
+      </section>
+
+      <section class="card">
+        <h2 class="text-lg font-bold text-ink">3. Validación Legal y Regulatoria (Legal / Nicol)</h2>
+        <ul class="mt-3 space-y-2 text-sm text-muted">
+          <li>• <strong>Publicidad de medicamentos de venta bajo fórmula médica (INVIMA / Decreto 677 de 1995 y normativa vigente):</strong> validar cómo pueden nombrarse <em>semaglutida</em> y <em>tirzepatida</em> en pauta y landing pública en Colombia sin infringir restricciones de publicidad directa al consumidor de medicamentos con prescripción.</li>
+          <li>• <strong>Disponibilidad y registro sanitario INVIMA:</strong> confirmar registro sanitario vigente de las presentaciones comerciales o magistrales que eventualmente se formulen.</li>
+          <li>• <strong>Consentimiento informado y telemedicina:</strong> revisar textos de advertencia, política de datos sensibles de salud (Ley 1581 de 2012) y condiciones de reembolso en caso de no elegibilidad médica.</li>
+        </ul>
+      </section>
+    </div>
+  </main>
+</body>
+</html>
