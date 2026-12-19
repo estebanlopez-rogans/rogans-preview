@@ -179,7 +179,7 @@
     }
     if (path === "#resultado") return { view: "resultado" };
     if (path === "#menor") return { view: "menor" };
-    const m = path.match(/^#q/([a-z_]+)$/);
+    const m = path.match(new RegExp("^#q/([a-z_]+)$"));
     return { view: "step", stepId: m ? m[1] : "motivo" };
   }
 
@@ -365,8 +365,7 @@
       flags.length ? "• Nota: Marqué antecedentes en el tamizaje de seguridad y necesito valoración médica." : "",
       "Quisiera agendar o recibir información sobre el siguiente paso."
     ].filter(Boolean);
-    return WA_BASE + encodeURIComponent(parts.join("
-"));
+    return WA_BASE + encodeURIComponent(parts.join("\n"));
   }
 
   function renderResultado() {
