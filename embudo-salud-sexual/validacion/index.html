@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="es-CO">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Checklist de validación · Embudo Salud Sexual (prototipo)</title>
+  <meta name="description" content="Lista interna de datos verificados y pendientes de validación para Área Médica, Legal y Comercial antes de publicar el embudo de salud sexual en rogansya.com.">
+  <link rel="canonical" href="https://estebanlopez-rogans.github.io/rogans-preview/embudo-salud-sexual/validacion/">
+  <meta name="theme-color" content="#00D0C0">
+  <link rel="icon" href="data:,">
+  <link rel="preload" href="../assets/fonts/poppins-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../assets/fonts/poppins-600.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../assets/styles.css">
+</head>
+<body class="bg-white text-ink font-sans antialiased overflow-x-hidden">
+  <div class="relative z-50 bg-ink text-white text-center text-xs sm:text-sm font-medium py-2 px-3" role="note">
+    Documento interno de validación (noindex) · No visible en producción
+  </div>
+
+  <header class="sticky top-0 z-40 border-b border-line bg-white/95 backdrop-blur">
+    <div class="mx-auto max-w-4xl flex items-center justify-between gap-3 px-4 h-16">
+      <a href="../" class="flex items-center" aria-label="Rogans Care, volver a la vista previa">
+        <img src="../assets/logo-header.svg" alt="Rogans Care" width="101" height="33" class="h-8 w-auto">
+      </a>
+      <div class="flex items-center gap-3">
+        <a href="../" class="text-sm font-medium text-muted hover:text-ink min-h-[44px] inline-flex items-center">Ver landing</a>
+        <a href="../evaluacion/#q/motivo" class="btn-accent !px-4 !py-2 !text-sm min-h-[44px]">Probar evaluación</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="mx-auto max-w-4xl px-4 py-10 space-y-10">
+    <div>
+      <p class="text-xs font-semibold uppercase tracking-wide text-primary-700">Revisión interna antes de pasar a rogans-wp</p>
+      <h1 class="mt-2 text-3xl font-bold text-ink">Checklist de validación · Embudo Salud Sexual</h1>
+      <p class="mt-2 text-sm text-muted">Las pantallas visibles de la landing y la evaluación no muestran etiquetas internas. Aquí se documenta qué viene de datos reales de <code>rogansya.com</code> / <code>RogansDev/rogans-wp</code> y qué requiere aprobación explícita de Esteban, William (Marketing), Área Médica y Legal/INVIMA antes de llevarlo a producción.</p>
+    </div>
+
+    <!-- PARTE A -->
+    <section class="card bg-surface space-y-4">
+      <h2 class="text-xl font-bold text-ink">Parte A · Datos reales verificados en rogansya.com y rogans-wp</h2>
+      <ul class="space-y-2 text-sm text-muted">
+        <li>• <strong>Valoración Médica en Salud Sexual:</strong> <code>$60.000 COP</code> (variación WooCommerce <code>12256</code>, presencial o telemedicina, no redimible en productos, exámenes ni tratamientos). Fuente: <code>page-rendimiento-sexual-masculino.php</code>.</li>
+        <li>• <strong>Fórmulas magistrales Disfunción Eréctil (Cat. 17 WooCommerce):</strong> <code>Rogans 101</code> (tadalafil 5 mg + vit. D3, ID 14556), <code>Rogans 102</code> (8 mg, ID 14560), <code>Rogans 103</code> (16 mg, ID 14554), <code>Rogans 104</code> (20 mg, ID 14551) — todas a <strong>$350.000 COP</strong>, con imágenes reales descargadas en local.</li>
+        <li>• <strong>Productos Eyaculación Precoz (Cat. 17 WooCommerce):</strong> <code>Rogans 120</code> (spray retardante lidocaína 2,5 %, 60 ml, ID 14537, <strong>$80.000 COP</strong>), <code>Rogans 121</code> (lidocaína 6 %, 60 ml, ID 14542, <strong>$130.000 COP</strong>), y <code>Kit Eyaculación Precoz</code> (ID 213, <strong>$180.000 COP</strong>, antes $250.000).</li>
+        <li>• <strong>Paneles de laboratorio reales (WooCommerce):</strong> Disfunción Eréctil Iniciales (ID 13251, <strong>$79.800</strong>), Iniciales 45+ (ID 13249, <strong>$107.800</strong>), Complementarios (ID 13253, <strong>$76.300</strong>).</li>
+        <li>• <strong>Planes integrales 3 y 6 meses:</strong> Estructura real de <code>rogans_dsm_planes()</code> en <code>inc/rsm-diagnostico.php</code> (tratamiento personalizado + 2/4 controles médicos + exámenes + psicología opcional 2/4 citas).</li>
+        <li>• <strong>Cifras y respaldo IPS:</strong> <code>+7.000 personas atendidas</code>, <code>+590 pacientes extranjeros</code>, IPS habilitada en Bogotá (Autopista Norte # 106-71, Piso 4, Of. 401), NIT 901502763-4, WhatsApp <code>+57 320 923 4629</code>.</li>
+        <li>• <strong>Equipo médico real:</strong> Rawdy Reales, Diana Córdoba, Maria Paula Bohorquez, Laura Sofia Buitrago y Tatiana Calonje (tomados de <code>rogansya.com/especialistas/</code>).</li>
+      </ul>
+    </section>
+
+    <!-- PARTE B -->
+    <section class="space-y-6">
+      <h2 class="text-xl font-bold text-ink">Parte B · Pendientes de aprobación antes de producción</h2>
+
+      <article class="card bg-white space-y-2">
+        <h3 class="text-base font-bold text-ink">1. Legal / INVIMA / Políticas de Google Ads (crítico)</h3>
+        <ul class="space-y-2 text-sm text-muted">
+          <li>• <strong>Mención de principios activos (tadalafil / lidocaína) y SKUs:</strong> En <code>page-rendimiento-sexual-masculino.php</code> se documentó (13 oct 2026) que Google Ads rechaza pauta si la landing nombra medicamentos, dosis o "pastillas". Definir con Legal y William si esta landing irá a <strong>tráfico orgánico / Meta / WhatsApp</strong> (manteniendo productos Rogans 101–104 y 120–121 visibles) o si se requiere una variante <strong>Google Ads-safe</strong> que oculte nombres de principios activos y muestre solo "Valoración médica ($60.000) + tratamiento definido en consulta".</li>
+          <li>• <strong>Publicidad de fórmulas magistrales bajo prescripción:</strong> Validar con Legal/Nicol la redacción de los descargos de responsabilidad y el texto sobre elaboración bajo certificación INVIMA BPE.</li>
+          <li>• <strong>Tratamiento de datos sensibles de salud (Ley 1581):</strong> Al llevarlo a producción con envío de leads a Odoo o WhatsApp, incluir checkbox explícito de autorización de datos sensibles de salud.</li>
+        </ul>
+      </article>
+
+      <article class="card bg-white space-y-2">
+        <h3 class="text-base font-bold text-ink">2. Área Médica / Urología</h3>
+        <ul class="space-y-2 text-sm text-muted">
+          <li>• <strong>Validación del tamizaje de seguridad:</strong> Revisar las 5 banderas rojas (nitratos, evento cardiovascular reciente, hipertensión no controlada, dolor torácico al esfuerzo, priapismo/curvatura) y confirmar si debe agregarse alguna contraindicación adicional (p. ej. uso de alfabloqueadores o retinopatía pigmentaria).</li>
+          <li>• <strong>Urólogo titular de la unidad:</strong> Confirmar nombre, registro médico y fotografía aprobada del urólogo especialista para mostrarlo destacado junto al equipo multidisciplinario (igual que el pendiente abierto en <code>page-rendimiento-sexual-masculino.php</code>).</li>
+          <li>• <strong>Flujo de compra de Rogans 101–104:</strong> Confirmar si para salud sexual se exige siempre consulta previa en vivo ($60.000) o si se habilitará revisión médica asincrónica post-pago como en el embudo capilar.</li>
+        </ul>
+      </article>
+
+      <article class="card bg-white space-y-2">
+        <h3 class="text-base font-bold text-ink">3. Comercial / Marketing (Esteban y William)</h3>
+        <ul class="space-y-2 text-sm text-muted">
+          <li>• <strong>Precios de paquetes integrales a 3 y 6 meses:</strong> Definir precios oficiales y SKUs de WooCommerce para los planes de 3 y 6 meses (DE, EP y combinado) si se quieren mostrar con precio cerrado en la landing.</li>
+          <li>• <strong>Consistencia de precio del Spray Retardante:</strong> En WooCommerce <code>Rogans 120</code> cuesta $80.000 y <code>Rogans 121</code> cuesta $130.000, mientras que en el archivo antiguo <code>diagnostico-sexual-api.php</code> figuraba un spray a $95.000. En esta vista previa se usaron los precios vigentes de WooCommerce ($80.000 / $130.000 / Kit $180.000).</li>
+          <li>• <strong>Días de agenda de salud sexual:</strong> Confirmar si la agenda en vivo abre de martes a viernes o solo jueves (discrepancia documentada en <code>page-rendimiento-sexual-masculino.php</code>).</li>
+          <li>• <strong>Slug final y tracking en <code>rogans-wp</code>:</strong> Definir URL final (ej. <code>/tratamiento-salud-sexual/</code> o actualizar <code>/rendimiento-sexual-masculino/</code>), eventos GTM/GA4 y mapeo de UTMs hacia Odoo.</li>
+        </ul>
+      </article>
+    </section>
+  </main>
+
+  <footer class="border-t border-line bg-surface text-xs text-muted">
+    <div class="mx-auto max-w-4xl px-4 py-6">
+      <p>Rogans S.A.S. · Vista previa privada (noindex) · <a class="underline text-ink" href="../">Volver a la landing de Salud Sexual</a></p>
+    </div>
+  </footer>
+</body>
+</html>
