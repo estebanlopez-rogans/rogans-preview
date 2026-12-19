@@ -10,7 +10,7 @@ Ver: https://estebanlopez-rogans.github.io/rogans-preview/embudo-capilar-v2/
 |---|---|---|
 | 1. Landing | `/` | Hero con promesa y CTA “Empieza tu evaluación”, cómo funciona (4 pasos), tratamientos con precios, por qué Rogans, sección médica con el equipo real, testimonios reales publicados en rogansya.com, garantías publicadas, FAQ, CTA final, pie con sede y WhatsApp. SEO/GEO: title, meta, un H1, JSON-LD (Organization, MedicalClinic, Service, WebPage, BreadcrumbList, FAQPage). |
 | 2. Evaluación | `/evaluacion/#q/sexo` | 14 preguntas, una por pantalla, barra de progreso, botón atrás, ilustraciones Norwood/Ludwig, salidas “no apto” con oferta de consulta médica. |
-| 3. Resultado y plan | `/evaluacion/#resultado`, `#plan` | Plan recomendado con precio (sin pedir datos), otras opciones, compra única (3 o 6 meses) o suscripción mensual, complementos. |
+| 3. Resultado y plan | `/evaluacion/#resultado`, `#plan` | Plan recomendado con precio (sin pedir datos), otras opciones, compra única (3 o 6 meses) o suscripción anual (año completo, $1.278.000/año). |
 | 4. Checkout simulado | `/evaluacion/#checkout` | Contacto, datos para fórmula y factura (cédula solo aquí), envío visible, medio de pago sin preseleccionar (Addi incluido), consentimientos Ley 1581 y teleconsulta. |
 | 5. Gracias | `/gracias/` | Confirmación, línea de tiempo pago → revisión médica asincrónica en 24–48 horas hábiles → fórmula → envío, próximos pasos, carga de fotos simulada, garantía, y los datos simulados que irían a Odoo. |
 | Validación | `/validacion/` | Lista de pendientes por área. |
@@ -60,13 +60,13 @@ Ver el informe de la entrega. En corto: landing completa antes del cuestionario,
 - Garantía de resultados para el plan de cápsulas: NO existe en rogansya.com (“Resultados Reales” aplica solo a implante y mesoterapia). La propuesta de 180 días de v2 se retiró del prototipo
 - Texto de consentimiento propio del checkout nuevo: el de datos parte de la política de privacidad real, pero el flujo de pago como reserva y el contacto si no terminas la compra requieren aprobación
 - Consentimiento de teleconsulta asíncrona / consentimiento informado: no existe en rogansya.com
-- Condiciones de la suscripción mensual y de su cancelación: no existen en rogansya.com
+- Condiciones de la suscripción anual y de su cancelación: no existen en rogansya.com
 - Redacción legal de la mención a la Resolución 1644 de 2026 y consentimiento de teleconsulta asincrónica
 - Mecanismo de pago como reserva hasta que el médico apruebe (Bold / Addi): es una propuesta nueva
 - Reuso en el embudo de las imágenes de pacientes publicadas en rogansya.com/testimonios y de las fotos del equipo médico; lineamientos para publicidad de antes y después
 
 **Comercial**
-- Precio de la suscripción mensual: no existe en rogansya.com (hoy se vende por tratamiento de 3 o 6 meses)
+- Precio de la suscripción anual: definido por Esteban el 19-dic-2026 ($1.278.000/año)
 - Campos del lead que se enviarían a Odoo (hoy simulados): confirmar con Integraciones y Datos
 - Kit Advanced (6 meses $2.800.000) y Shampoo Renew figuran sin stock en la tienda (11-dic-2026); se quitaron del prototipo
 - Cifra de pacientes atendidos: el sitio muestra +17.000, +40.000 y +82.000 en páginas distintas; por eso no se publica ninguna

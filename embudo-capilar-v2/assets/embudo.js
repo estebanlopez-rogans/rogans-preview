@@ -129,23 +129,22 @@
   }
   // ---------- Kits publicados en rogansya.com/alopecia-rogans/ (confirmados por Esteban, 19-dic-2026) ----------
   var KITS = {
-    basico: { name: "Kit Capilar Básico", price: 190000, sub: 171000, months: 0, monthly: 0, img: "tonico-rogans",
+    basico: { name: "Kit Capilar Básico", price: 190000, months: 0, monthly: 0, img: "kit-basico-completo",
       items: ["Tónico Capilar Rogans Tonic", "Shampoo Anticaída o Anticanas", "Dermaroller", "Valoración médica", "Seguimiento médico"] },
-    casa3: { name: "Kit en Casa 3 Meses", price: 520000, months: 3, monthly: 173333, subMonthly: 156000, img: "tonico-56",
+    casa3: { name: "Kit en Casa 3 Meses", price: 520000, months: 3, monthly: 173333, img: "kit-en-casa-3-completo",
       items: ["Tópico Rogans 56 o 55", "Cápsulas", "Shampoo Anticaída o Anticanas", "Dermaroller", "Valoración médica", "Seguimiento médico"] },
-    casa6: { name: "Kit en Casa 6 Meses", price: 710000, months: 6, monthly: 118333, subMonthly: 106500, img: "tonico-56",
+    casa6: { name: "Kit en Casa 6 Meses", price: 710000, months: 6, monthly: 118333, img: "kit-en-casa-completo",
       items: ["Tópico Rogans 56 o 55", "Cápsulas", "Shampoo Anticaída o Anticanas", "Dermaroller", "2UN Tónico Capilar", "Valoración médica", "Seguimiento médico"] }
   };
+  // Suscripción anual (−10 %): año completo (12 meses) en un solo pago. Definida por Esteban, 19-dic-2026.
+  var ANUAL = { name: "Kit en Casa (12 meses)", price: 1278000, ref: 1420000, monthly: 106500, save: 142000, months: 12, anual: true, img: "kit-en-casa-completo",
+    items: ["Tópico Rogans 56 o 55", "Cápsulas", "Shampoo Anticaída o Anticanas", "Dermaroller", "2UN Tónico Capilar", "Valoración médica", "Seguimiento médico"],
+    note: "Tratamiento para 12 meses: equivale a dos Kit en Casa 6 Meses." };
   function kitOf(planId, months) { if (planId === "prev") return KITS.basico; return months === 3 ? KITS.casa3 : KITS.casa6; }
   function defMonths(planId) { return planId === "prev" ? 3 : 6; }
-  function cartKit() { var c = state.cart; return kitOf(c.plan, c.months); }
+  function cartKit() { var c = state.cart; if (c.mode === "suscripcion") return ANUAL; return kitOf(c.plan, c.months); }
   function kitSub(k) { return k.months ? k.months + " meses · " + fmt(k.monthly) + "/mes" : "Kit de uso diario"; }
   function planTotal(id, months) { return kitOf(id, months).price; }
-  // Suscripción mensual: 10 % de descuento frente al pago único (definido por Esteban, 19-dic-2026)
-  function subMonthly(k) { return k.subMonthly || k.sub; }
-  function subTotal(k) { return subMonthly(k) * (k.months || 1); }
-  function subSaving(k) { return k.price - subTotal(k); }
-  function subPeriod(k) { return k.months ? fmt(subTotal(k)) + " por " + k.months + " meses" : "al mes"; }
   function planRx(id) { return PLANS[id].items.some(function (i) { return P[i].rx; }); }
 
   // ---------- piezas comunes ----------
@@ -338,50 +337,51 @@
       '<div class="mt-5 flex gap-3"><button class="btn-ghost" data-back>← Volver</button><button class="btn-primary" data-go="inicio">Ir al inicio</button></div></section>';
   }
 
+  function annualPriceBlock() {
+    return '<div class="text-right" data-price-sub><p class="text-2xl font-bold text-primary-950 sm:text-3xl">' + fmt(ANUAL.price) + '<span class="text-base font-semibold">/año</span></p>' +
+      '<p class="text-xs text-muted"><span class="line-through">' + fmt(ANUAL.ref) + '</span> · <span class="whitespace-nowrap">Suscripción anual −10 %</span></p>' +
+      '<p class="text-xs text-muted">Equivale a ' + fmt(ANUAL.monthly) + '/mes · Ahorras ' + fmt(ANUAL.save) + '</p></div>';
+  }
+  function annualIncludes() {
+    return '<ul class="mt-3 grid gap-1.5 text-sm sm:grid-cols-2"><li>✓ Año completo: 12 meses de tratamiento</li><li>✓ Un solo pago anual de ' + fmt(ANUAL.price) + '</li><li>✓ Envío gratis incluido</li><li>✓ Renovación anual, cancelable cuando quieras</li></ul>';
+  }
   function planCard(id, main) {
     var pl = PLANS[id], basico = id === "prev";
     var m = basico ? 3 : (main ? (state.recMonths === 3 ? 3 : 6) : 6);
     var k = kitOf(id, m), total = k.price;
-    var sub = main && state.recMode === "suscripcion";
-    var sm = subMonthly(k);
-    // Selector de forma de pago: compra única o suscripción mensual (−10 %)
-    var modeToggle = main ? '<div class="mt-4 grid grid-cols-2 gap-1 rounded-2xl bg-surface p-1" role="group" aria-label="Elige cómo pagar" data-mode-toggle>' +
-      [["unica", "Compra única", basico ? fmt(k.price) : fmt(k.price) + " · pago único"], ["suscripcion", "Suscripción mensual", (basico ? fmt(sm) : fmt(sm) + "/mes") + ' <span class="font-bold text-primary-800">−10 %</span>']].map(function (o) {
+    var sub = main && !basico && state.recMode === "suscripcion";
+    var modeToggle = (main && !basico) ? '<div class="mt-4 grid grid-cols-2 gap-1 rounded-2xl bg-surface p-1" role="group" aria-label="Elige cómo pagar" data-mode-toggle>' +
+      [["unica", "Compra única", fmt(k.price) + " · pago único"], ["suscripcion", "Suscripción anual (−10 %)", fmt(ANUAL.price) + "/año"]].map(function (o) {
         var on = (o[0] === "suscripcion") === sub;
         return '<button type="button" class="min-h-[48px] rounded-xl px-2 py-2 text-center ' + (on ? "bg-white shadow-sm ring-2 ring-primary-500" : "") + '" data-rec-mode="' + o[0] + '" aria-pressed="' + on + '"><span class="block text-sm font-semibold">' + o[1] + '</span><span class="block text-xs text-muted">' + o[2] + "</span></button>";
       }).join("") + "</div>" : "";
-    var toggle = (main && !basico) ? '<div class="mt-3 grid grid-cols-2 gap-2" role="group" aria-label="Elige la duración" data-duration-toggle>' + [6, 3].map(function (mm) {
+    var toggle = (main && !basico && !sub) ? '<div class="mt-3 grid grid-cols-2 gap-2" role="group" aria-label="Elige la duración" data-duration-toggle>' + [6, 3].map(function (mm) {
         var kk = kitOf(id, mm), on = m === mm;
-        var big = sub ? fmt(kk.subMonthly) : fmt(kk.monthly);
-        var small = sub ? fmt(subTotal(kk)) + " por " + mm + " meses" : "Total " + fmt(kk.price);
         return '<button type="button" class="rounded-2xl border-2 p-3 text-left ' + (on ? "border-primary-600 bg-primary-50" : "border-line bg-white") + '" data-rec-months="' + mm + '" aria-pressed="' + on + '">' +
           '<span class="flex items-center justify-between gap-1"><span class="text-sm font-semibold">' + mm + ' meses</span>' + (mm === 6 ? '<span class="shrink-0 whitespace-nowrap rounded-full bg-primary-500 px-2 py-0.5 text-[10px] font-bold text-ink">Mejor valor</span>' : "") + "</span>" +
-          '<span class="mt-1 block text-base font-bold text-primary-950">' + big + '<span class="text-xs font-normal text-muted">/mes</span></span>' +
-          '<span class="block text-xs text-muted">' + small + "</span></button>";
+          '<span class="mt-1 block text-base font-bold text-primary-950">' + fmt(kk.monthly) + '<span class="text-xs font-normal text-muted">/mes</span></span>' +
+          '<span class="block text-xs text-muted">Total ' + fmt(kk.price) + "</span></button>";
       }).join("") + "</div>" : "";
-    var priceBlock;
-    if (sub) {
-      priceBlock = '<div class="text-right" data-price-sub><p class="text-3xl font-bold text-primary-950">' + fmt(sm) + (basico ? "" : '<span class="text-base font-semibold">/mes</span>') + '</p>' +
-        '<p class="text-xs text-muted"><span class="line-through">' + (basico ? fmt(k.price) : fmt(k.monthly) + "/mes") + '</span></p><p class="whitespace-nowrap text-xs text-muted">Suscripción −10 %</p>' +
-        (basico ? '<p class="text-xs text-muted">Ahorras ' + fmt(subSaving(k)) + "</p>" : '<p class="text-xs text-muted">' + fmt(subTotal(k)) + " por " + k.months + " meses · ahorras " + fmt(subSaving(k)) + "</p>") + "</div>";
-    } else {
-      priceBlock = basico
-        ? '<div class="text-right"><p class="text-2xl font-bold text-primary-950">' + fmt(total) + '</p><p class="text-xs text-muted">Kit de uso diario</p></div>'
-        : (main ? '<div class="text-right"><p class="text-3xl font-bold text-primary-950">' + fmt(k.monthly) + '<span class="text-base font-semibold">/mes</span></p><p class="text-xs text-muted">Total ' + fmt(total) + " por " + k.months + " meses</p></div>"
-                : '<div class="text-right"><p class="text-2xl font-bold text-primary-950">' + fmt(k.monthly) + '<span class="text-sm font-semibold">/mes</span></p><p class="text-xs text-muted">Total ' + fmt(total) + " por " + k.months + " meses</p></div>");
-    }
-    var altSub = !main ? '<p class="mt-2 text-sm text-muted" data-alt-sub>Suscripción −10 %: <strong class="text-primary-900">' + fmt(sm) + (basico ? "" : "/mes") + "</strong>" + (basico ? "" : " (" + fmt(subTotal(k)) + " por " + k.months + " meses)") + "</p>" : "";
-    var buyText = sub ? "Comprar con suscripción — " + fmt(sm) + (basico ? "" : "/mes") : "Comprar mi tratamiento ahora — " + fmt(total);
-    var buySub = sub ? "Suscripción mensual −10 %" + (basico ? "" : " · " + fmt(subTotal(k)) + " por " + k.months + " meses") + " · Envío gratis a todo Colombia" : "Compra única" + (basico ? "" : ", " + k.months + " meses") + " · Envío gratis a todo Colombia";
-    return '<article class="' + (main ? "card ring-2 ring-primary-500" : "card") + '" data-kit="' + (basico ? "basico" : (m === 6 ? "casa6" : "casa3")) + '" data-mode="' + (sub ? "suscripcion" : "unica") + '">' +
-      (main ? '<div class="flex flex-wrap gap-2"><p class="inline-flex rounded-full bg-primary-500 px-3 py-1 text-xs font-bold text-primary-950">Recomendado para ti</p>' + (!basico && m === 6 ? '<p class="inline-flex rounded-full bg-ink px-3 py-1 text-xs font-bold text-white">Mejor valor · 6 meses</p>' : "") + "</div>" : "") +
-      '<div class="mt-3 flex items-start justify-between gap-4"><div><h2 class="text-xl font-bold text-primary-950">' + k.name + '</h2><p class="text-sm text-muted">' + pl.name + " · " + pl.tag + '</p></div>' + priceBlock + "</div>" +
+    var priceBlock = sub ? annualPriceBlock() : (basico
+      ? '<div class="text-right"><p class="text-2xl font-bold text-primary-950">' + fmt(total) + '</p><p class="text-xs text-muted">Kit de uso diario · solo compra única</p></div>'
+      : (main ? '<div class="text-right"><p class="text-3xl font-bold text-primary-950">' + fmt(k.monthly) + '<span class="text-base font-semibold">/mes</span></p><p class="text-xs text-muted">Total ' + fmt(total) + " por " + k.months + " meses</p></div>"
+              : '<div class="text-right"><p class="text-2xl font-bold text-primary-950">' + fmt(k.monthly) + '<span class="text-sm font-semibold">/mes</span></p><p class="text-xs text-muted">Total ' + fmt(total) + " por " + k.months + " meses</p></div>"));
+    var kitShown = sub ? ANUAL : k;
+    var altSub = (!main && !basico) ? '<p class="mt-2 text-sm text-muted" data-alt-sub>Suscripción anual (−10 %): <strong class="text-primary-900">' + fmt(ANUAL.price) + '/año</strong> · equivale a ' + fmt(ANUAL.monthly) + '/mes</p>' : "";
+    var buyText = sub ? "Comprar suscripción anual — " + fmt(ANUAL.price) : "Comprar mi tratamiento ahora — " + fmt(total);
+    var buySub = sub ? "Suscripción anual (−10 %) · año completo, 12 meses · un solo pago · Envío gratis a todo Colombia" : "Compra única" + (basico ? "" : ", " + k.months + " meses") + " · Envío gratis a todo Colombia";
+    var basicoAnnual = (main && basico) ? '<div class="mt-4 rounded-2xl border border-primary-200 bg-primary-50 p-4 text-sm" data-basico-anual><p class="font-semibold text-primary-950">¿Prefieres el Kit en Casa con suscripción anual?</p>' +
+      '<p class="mt-1 text-muted">Suscripción anual (−10 %): <strong>' + fmt(ANUAL.price) + '/año</strong> (año completo, 12 meses, un solo pago) · equivale a ' + fmt(ANUAL.monthly) + '/mes · <span class="line-through">' + fmt(ANUAL.ref) + '</span> · Ahorras ' + fmt(ANUAL.save) + '. El Kit Capilar Básico es solo compra única.</p>' +
+      '<button type="button" class="btn-ghost mt-3 w-full" data-anual-switch>Cambiar a Kit en Casa anual — ' + fmt(ANUAL.price) + '/año</button></div>' : "";
+    return '<article class="' + (main ? "card ring-2 ring-primary-500" : "card") + '" data-kit="' + (sub ? "anual" : (basico ? "basico" : (m === 6 ? "casa6" : "casa3"))) + '" data-mode="' + (sub ? "suscripcion" : "unica") + '">' +
+      (main ? '<div class="flex flex-wrap gap-2"><p class="inline-flex rounded-full bg-primary-500 px-3 py-1 text-xs font-bold text-primary-950">Recomendado para ti</p>' + (!basico && !sub && m === 6 ? '<p class="inline-flex rounded-full bg-ink px-3 py-1 text-xs font-bold text-white">Mejor valor · 6 meses</p>' : "") + (sub ? '<p class="inline-flex rounded-full bg-ink px-3 py-1 text-xs font-bold text-white">Año completo · 12 meses</p>' : "") + "</div>" : "") +
+      '<div class="mt-3 flex items-start justify-between gap-4"><div><h2 class="text-xl font-bold text-primary-950">' + kitShown.name + '</h2><p class="text-sm text-muted">' + pl.name + " · " + pl.tag + '</p></div>' + priceBlock + "</div>" +
       modeToggle + toggle +
-      '<div class="mt-4 flex items-start gap-3"><img src="../assets/img/' + k.img + '.webp" alt="' + esc(k.name) + '" width="96" height="64" loading="lazy" class="h-16 w-24 shrink-0 rounded-xl bg-white object-contain ring-1 ring-line"><div class="flex-1"><p class="text-xs font-semibold uppercase tracking-wide text-muted">Incluye</p>' + kitItemsHtml(k) + "</div></div>" + altSub +
+      '<div class="mt-4" data-kit-incluye><img src="../assets/img/' + kitShown.img + '.webp" alt="' + esc(kitShown.name) + ': todo lo que incluye" width="1200" height="800" loading="lazy" decoding="async" class="aspect-[3/2] w-full rounded-2xl bg-surface object-contain ring-1 ring-line" data-kit-foto><div class="mt-3"><p class="text-xs font-semibold uppercase tracking-wide text-muted">Incluye</p>' + kitItemsHtml(kitShown) + (sub ? '<p class="mt-2 text-xs text-muted">' + ANUAL.note + "</p>" : "") + "</div></div>" + (sub ? annualIncludes() : "") + altSub +
       (main ? '<div class="mt-5 rounded-2xl bg-surface p-4"><p class="text-sm font-semibold">¿Por qué este plan?</p><ul class="mt-2 space-y-1 text-sm text-muted">' + pl.why.map(function (w) { return '<li class="flex gap-2"><span class="text-primary-600">' + CHECK + "</span>" + esc(w) + "</li>"; }).join("") + '</ul><p class="mt-2 text-xs text-muted">Recomendación basada en tus respuestas y en criterios del equipo médico.</p></div>' +
         '<ul class="mt-4 grid gap-2 text-sm sm:grid-cols-2"><li>✓ Revisión médica asincrónica incluida, sin costo adicional</li><li>✓ Fórmula magistral preparada para ti</li><li>✓ Seguimiento por WhatsApp</li><li>✓ Envío gratis a todo Colombia con empaque discreto</li><li>✓ Reembolso del 100 % si el médico no formula tu tratamiento</li></ul>' : "") +
       (main ? '<button type="button" class="btn-accent mt-5 w-full !py-4 text-lg" data-buy="' + id + '" data-track="begin_checkout">' + buyText + '</button>' +
-        '<p class="mt-2 text-center text-xs text-muted">' + buySub + '</p>' + asyncNote() +
+        '<p class="mt-2 text-center text-xs text-muted">' + buySub + '</p>' + basicoAnnual + asyncNote() +
         '<p class="mt-3 text-center text-sm"><button type="button" class="inline-flex min-h-[44px] items-center font-medium text-primary-800 underline underline-offset-2" data-plan="' + id + '">Personalizar mi plan</button></p>'
       : '<button class="btn-ghost mt-5 w-full" data-plan="' + id + '">Elegir este kit</button>') + "</article>";
   }
@@ -411,22 +411,26 @@
     if (!state.cart) { go(state.answers.sexo ? "resultado" : "inicio"); return ""; }
     setProgress(null);
     var c = state.cart, pl = PLANS[c.plan], basico = c.plan === "prev";
-    if (basico) c.months = 3;
+    if (basico) { c.months = 3; c.mode = "unica"; }
+    if (c.mode === "suscripcion") c.months = 12;
     var kk = cartKit(), sub = c.mode === "suscripcion";
+    var one = kitOf(c.plan, basico ? 3 : (c.months === 3 ? 3 : 6));
     var t = totals();
     return '<section class="pt-6"><button type="button" class="text-sm font-medium text-primary-800 hover:underline" data-go="resultado">← Volver al resultado</button>' +
       '<h2 class="mt-4 text-2xl font-bold text-primary-950">Configura tu ' + kk.name + '</h2><p class="mt-1 text-sm text-muted">' + pl.name + " · " + pl.tag + "</p>" +
       '<div class="mt-6 grid gap-6 lg:grid-cols-[1fr_360px]"><div class="space-y-6">' +
       '<fieldset class="card"><legend class="px-1 text-sm font-semibold">1. ¿Cómo quieres pagarlo?</legend><div class="mt-3 grid gap-3">' +
-      '<button type="button" class="opt !items-start" data-mode="unica" aria-pressed="' + (!sub) + '"><span class="mt-0.5 h-5 w-5 shrink-0 rounded-full border-2 ' + (!sub ? "border-primary-600 bg-primary-600" : "border-line") + '"></span><span><span class="block font-semibold">Compra única</span><span class="block text-sm text-muted">Pagas una vez el kit completo: ' + fmt(kk.price) + (kk.months ? " (" + fmt(kk.monthly) + "/mes)" : "") + '.</span></span></button>' +
-      '<button type="button" class="opt !items-start" data-mode="suscripcion" aria-pressed="' + sub + '"><span class="mt-0.5 h-5 w-5 shrink-0 rounded-full border-2 ' + (sub ? "border-primary-600 bg-primary-600" : "border-line") + '"></span><span><span class="block font-semibold">Suscripción mensual <span class="ml-1 rounded-full bg-primary-100 px-2 py-0.5 text-xs font-bold text-primary-800">−10 %</span></span><span class="block text-sm text-muted">Pagas mes a mes, con 10 % de descuento frente al pago único.</span><span class="mt-1 block text-sm" data-sub-price>Valor mensual: <strong>' + fmt(subMonthly(kk)) + (kk.months ? "/mes" : "") + "</strong>" + (kk.months ? " · " + fmt(subTotal(kk)) + " por " + kk.months + " meses" : "") + " · ahorras " + fmt(subSaving(kk)) + "</span></span></button>" +
+      '<button type="button" class="opt !items-start" data-mode="unica" aria-pressed="' + (!sub) + '"><span class="mt-0.5 h-5 w-5 shrink-0 rounded-full border-2 ' + (!sub ? "border-primary-600 bg-primary-600" : "border-line") + '"></span><span><span class="block font-semibold">Compra única</span><span class="block text-sm text-muted">Pagas una vez el kit completo: ' + fmt(one.price) + (one.months ? " (" + one.name + ", " + fmt(one.monthly) + "/mes)" : "") + '.</span></span></button>' +
+      (basico
+        ? '<div class="rounded-2xl border border-line bg-surface p-4 text-sm" data-basico-anual><p class="font-semibold">El Kit Capilar Básico es solo compra única.</p><p class="mt-1 text-muted">Si prefieres el Kit en Casa, puedes elegir la suscripción anual (−10 %): <strong>' + fmt(ANUAL.price) + '/año</strong> (año completo, 12 meses, un solo pago) · equivale a ' + fmt(ANUAL.monthly) + '/mes · Ahorras ' + fmt(ANUAL.save) + '.</p><button type="button" class="btn-ghost mt-3 w-full" data-anual-switch>Cambiar a Kit en Casa anual — ' + fmt(ANUAL.price) + '/año</button></div>'
+        : '<button type="button" class="opt !items-start" data-mode="suscripcion" aria-pressed="' + sub + '"><span class="mt-0.5 h-5 w-5 shrink-0 rounded-full border-2 ' + (sub ? "border-primary-600 bg-primary-600" : "border-line") + '"></span><span><span class="block font-semibold">Suscripción anual (−10 %)</span><span class="block text-sm text-muted">Pagas el año completo (12 meses) en un solo pago, con 10 % de descuento. Envío gratis incluido y renovación anual cancelable cuando quieras.</span><span class="mt-1 block text-sm" data-sub-price><strong>' + fmt(ANUAL.price) + '/año</strong> · equivale a ' + fmt(ANUAL.monthly) + '/mes · <span class="line-through">' + fmt(ANUAL.ref) + '</span> · Ahorras ' + fmt(ANUAL.save) + "</span></span></button>") +
       "</div></fieldset>" +
-      (!basico ? '<fieldset class="card"><legend class="px-1 text-sm font-semibold">2. Duración</legend><div class="mt-3 grid gap-3 sm:grid-cols-2">' + [6, 3].map(function (m) {
+      (!basico && !sub ? '<fieldset class="card"><legend class="px-1 text-sm font-semibold">2. Duración</legend><div class="mt-3 grid gap-3 sm:grid-cols-2">' + [6, 3].map(function (m) {
         var k = kitOf(c.plan, m);
         return '<button type="button" class="opt flex-col !items-start" data-months="' + m + '" aria-pressed="' + (c.months === m) + '"><span class="flex w-full items-center justify-between gap-1"><span class="font-semibold">' + k.name + '</span>' + (m === 6 ? '<span class="shrink-0 whitespace-nowrap rounded-full bg-primary-500 px-2 py-0.5 text-[10px] font-bold text-ink">Mejor valor</span>' : "") + '</span>' +
-          (sub ? '<span class="text-lg font-bold text-primary-950">' + fmt(k.subMonthly) + '<span class="text-xs font-normal text-muted">/mes</span> <span class="text-xs font-bold text-primary-800">−10 %</span></span><span class="text-xs text-muted">' + fmt(subTotal(k)) + " por " + m + " meses · ahorras " + fmt(subSaving(k)) + "</span>"
-               : '<span class="text-lg font-bold text-primary-950">' + fmt(k.monthly) + '<span class="text-xs font-normal text-muted">/mes</span></span><span class="text-xs text-muted">Total ' + fmt(k.price) + " por " + m + " meses</span>") + "</button>";
-      }).join("") + '</div><p class="mt-2 text-xs text-muted">Kits y precios publicados en <a class="underline" href="https://rogansya.com/alopecia-rogans/" target="_blank" rel="noopener">rogansya.com/alopecia-rogans</a>. La suscripción mensual tiene 10 % de descuento frente al pago único.</p></fieldset>' : "") +
+          '<span class="text-lg font-bold text-primary-950">' + fmt(k.monthly) + '<span class="text-xs font-normal text-muted">/mes</span></span><span class="text-xs text-muted">Total ' + fmt(k.price) + " por " + m + " meses</span></button>";
+      }).join("") + '</div><p class="mt-2 text-xs text-muted">Kits y precios publicados en <a class="underline" href="https://rogansya.com/alopecia-rogans/" target="_blank" rel="noopener">rogansya.com/alopecia-rogans</a>.</p></fieldset>' : "") +
+      (sub ? '<div class="card" data-anual-detalle><p class="text-sm font-semibold">Suscripción anual: año completo, 12 meses</p>' + annualIncludes() + '<p class="mt-2 text-xs text-muted">' + ANUAL.note + "</p></div>" : "") +
       '<fieldset class="card"><legend class="px-1 text-sm font-semibold">Tu kit incluye</legend>' + kitItemsHtml(kk) + "</fieldset>" +
       "</div>" + summary(t, true) + "</div>" + trust(true) + "</section>";
   }
@@ -434,20 +438,19 @@
   function totals() {
     var c = state.cart; if (!c) return null;
     var unica = c.mode === "unica", k = cartKit();
-    var amount = unica ? k.price : subMonthly(k);
-    var lines = [{ name: k.name, detail: k.items.join(" · "), amount: amount }];
-    return { lines: lines, known: amount, sub: !unica, kit: k };
+    var lines = [{ name: k.name, detail: k.items.join(" · "), amount: k.price }];
+    return { lines: lines, known: k.price, sub: !unica, kit: k };
   }
   function summary(t, cta) {
     var c = state.cart, k = t.kit;
-    var head = k.name + " · " + (c.mode === "unica" ? "Compra única" : "Suscripción mensual −10 %") + (k.months ? " · equivale a " + fmt(t.sub ? subMonthly(k) : k.monthly) + "/mes" : "");
+    var head = k.name + " · " + (t.sub ? "Suscripción anual (−10 %) · año completo, 12 meses · equivale a " + fmt(ANUAL.monthly) + "/mes" : "Compra única" + (k.months ? " · equivale a " + fmt(k.monthly) + "/mes" : ""));
     return '<aside class="card h-fit' + (cta ? " lg:sticky lg:top-6" : "") + '" aria-label="Resumen del pedido"><div class="flex items-start justify-between gap-3"><h2 class="font-semibold">Resumen del pedido</h2>' + (cta ? "" : '<button type="button" class="text-xs font-medium text-primary-800 underline underline-offset-2" data-go="plan">Cambiar plan</button>') + '</div><p class="text-xs text-muted">' + head + "</p>" +
-      '<ul class="mt-3 space-y-2 text-sm">' + t.lines.map(function (l) { return '<li class="flex justify-between gap-3"><span>' + esc(l.name) + '<span class="block text-xs text-muted">' + esc(l.detail) + '</span></span><span class="shrink-0 font-medium">' + fmt(l.amount) + (t.sub && k.months ? "/mes" : "") + "</span></li>"; }).join("") +
-      (t.sub ? '<li class="flex justify-between text-primary-800"><span>Descuento por suscripción (−10 %)' + (k.months ? '<span class="block text-xs text-muted">' + fmt(subTotal(k)) + " por " + k.months + " meses frente a " + fmt(k.price) + "</span>" : "") + '</span><span class="shrink-0 font-medium">Ahorras ' + fmt(subSaving(k)) + "</span></li>" : "") +
+      '<ul class="mt-3 space-y-2 text-sm">' + t.lines.map(function (l) { return '<li class="flex justify-between gap-3"><span>' + esc(l.name) + '<span class="block text-xs text-muted">' + esc(l.detail) + '</span></span><span class="shrink-0 font-medium">' + (t.sub ? '<span class="mr-1 text-xs font-normal text-muted line-through">' + fmt(ANUAL.ref) + "</span>" : "") + fmt(l.amount) + (t.sub ? "/año" : "") + "</span></li>"; }).join("") +
+      (t.sub ? '<li class="flex justify-between text-primary-800"><span>Descuento por suscripción anual (−10 %)<span class="block text-xs text-muted">Cobro anual único del año completo</span></span><span class="shrink-0 font-medium">Ahorras ' + fmt(ANUAL.save) + "</span></li>" : "") +
       '<li class="flex justify-between border-t border-line pt-2"><span>Revisión médica asincrónica</span><span class="font-medium text-primary-700">Incluida, sin costo adicional</span></li>' +
       '<li class="flex justify-between"><span>Envío</span><span class="font-medium text-primary-700">Gratis a todo Colombia</span></li>' +
       '<li class="flex justify-between"><span>Empaque</span><span class="font-medium">Discreto</span></li></ul>' +
-      '<div class="mt-3 flex items-end justify-between border-t border-line pt-3"><span class="font-semibold">' + (t.sub ? "Total hoy" : "Total") + '</span><span class="text-right"><span class="block text-2xl font-bold text-primary-950" data-summary-total>' + fmt(t.known) + (t.sub && k.months ? '<span class="text-sm font-semibold">/mes</span>' : "") + '</span><span class="text-xs text-muted">' + (t.sub ? "Primer mes · envío gratis incluido" : "Envío gratis incluido") + "</span></span></div>" +
+      '<div class="mt-3 flex items-end justify-between border-t border-line pt-3"><span class="font-semibold">' + (t.sub ? "Total hoy" : "Total") + '</span><span class="text-right"><span class="block text-2xl font-bold text-primary-950" data-summary-total>' + fmt(t.known) + (t.sub ? '<span class="text-sm font-semibold">/año</span>' : "") + '</span><span class="text-xs text-muted">' + (t.sub ? "Año completo, 12 meses · cobro anual único · envío gratis incluido" : "Envío gratis incluido") + "</span></span></div>" +
       '<p class="mt-3 rounded-xl bg-primary-50 p-3 text-xs text-primary-900">El pago se procesa al comprar. Si tras la revisión médica asincrónica (24–48 horas hábiles) el médico determina que no eres apto o no formula el tratamiento, Rogans realiza el reembolso del 100 %.</p>' +
       (cta ? '<button class="btn-accent mt-4 w-full !py-4 text-lg" data-go="checkout" data-track="begin_checkout">Continuar al pago</button><p class="mt-2 text-center text-xs text-muted">Financiación con 0 % de interés para tratamientos médicos: <a class="underline" href="' + URL_FIN + '" target="_blank" rel="noopener">solicítala aquí</a></p>' : "") + "</aside>";
   }
@@ -472,8 +475,8 @@
       '<label class="flex gap-3"><input type="checkbox" id="ctele" class="mt-1 h-5 w-5 shrink-0 accent-primary-600" required><span>Acepto la teleconsulta asíncrona: un médico revisará mis respuestas y podrá pedirme fotos o una videollamada antes de formular. Entiendo que el cuestionario es orientativo y no es un diagnóstico. ' + "</span></label>" +
       '<label class="flex gap-3"><input type="checkbox" id="cwa" class="mt-1 h-5 w-5 shrink-0 accent-primary-600"><span>Quiero recibir el seguimiento de mi tratamiento por WhatsApp. (Opcional)</span></label>' +
       '<p id="form-err" class="hidden text-sm text-red-600">Revisa los campos obligatorios y las autorizaciones.</p></fieldset>' +
-      '<div class="lg:hidden" data-pay-mobile><button type="submit" class="btn-accent w-full !py-4 text-lg">Pagar ' + fmt(t.known) + (t.sub && t.kit.months ? "/mes" : "") + " " + '<span class="text-xs font-normal">(simulado)</span></button><p class="mt-2 text-center text-xs text-muted">🔒 Pago simulado · No se realiza ningún cobro en este prototipo</p></div>' +
-      "</div><div class=\"h-fit lg:sticky lg:top-6 lg:col-start-2 lg:row-start-1 max-lg:order-first\">" + summary(t, false) + '<button type="submit" class="btn-accent mt-4 hidden w-full !py-4 text-lg lg:inline-flex">Pagar ' + fmt(t.known) + (t.sub && t.kit.months ? "/mes" : "") + " " + '<span class="text-xs font-normal">(simulado)</span></button><p class="mt-2 text-center text-xs text-muted">🔒 Pago simulado · No se realiza ningún cobro en este prototipo</p>' +
+      '<div class="lg:hidden" data-pay-mobile><button type="submit" class="btn-accent w-full !py-4 text-lg">Pagar ' + fmt(t.known) + (t.sub ? "/año" : "") + " " + '<span class="text-xs font-normal">(simulado)</span></button><p class="mt-2 text-center text-xs text-muted">🔒 Pago simulado · No se realiza ningún cobro en este prototipo</p></div>' +
+      "</div><div class=\"h-fit lg:sticky lg:top-6 lg:col-start-2 lg:row-start-1 max-lg:order-first\">" + summary(t, false) + '<button type="submit" class="btn-accent mt-4 hidden w-full !py-4 text-lg lg:inline-flex">Pagar ' + fmt(t.known) + (t.sub ? "/año" : "") + " " + '<span class="text-xs font-normal">(simulado)</span></button><p class="mt-2 text-center text-xs text-muted">🔒 Pago simulado · No se realiza ningún cobro en este prototipo</p>' +
         '<ul class="mt-3 space-y-1 text-xs text-muted"><li>✓ Revisión médica asincrónica antes del despacho</li><li>✓ Devolución del 100 % si el médico no formula tu tratamiento</li><li>✓ Envío gratis a todo Colombia con empaque discreto</li></ul></div></form>' +
       '<div class="mt-6 grid gap-6 lg:grid-cols-2"><div>' + stepsAfterPay() + respaldo() + '</div><div>' + socialCompact() + magistralInfo('mt-6') + priceMatch('mt-6') + googleReviews('mt-6') + acreditaciones('mt-6 rounded-3xl bg-surface p-4 sm:p-5') + faqCheckout() + "</div></div>" +
       secondaryCita() + "</section>";
@@ -499,7 +502,7 @@
 
   // ---------- eventos ----------
   $app.addEventListener("click", function (e) {
-    var el = e.target.closest("[data-go],[data-single],[data-multi],[data-next],[data-back],[data-back-stop],[data-buy],[data-plan],[data-rec-months],[data-rec-mode],[data-mode],[data-months],[data-addon],[data-fill],[data-photos],[data-restart]");
+    var el = e.target.closest("[data-go],[data-single],[data-multi],[data-next],[data-back],[data-back-stop],[data-buy],[data-plan],[data-rec-months],[data-rec-mode],[data-anual-switch],[data-mode],[data-months],[data-addon],[data-fill],[data-photos],[data-restart]");
     if (!el) return;
     var h = (location.hash || "").slice(1).split("/");
     if (el.dataset.go) { if (el.tagName === "A") return; if (el.dataset.track) track(el.dataset.track, { plan: state.cart && state.cart.plan }); go(el.dataset.go); return; }
@@ -527,11 +530,17 @@
       if (stops.length) { state.stopFrom = q3.id; track("quiz_no_apto", { motivo: stops[0], pregunta: q3.id }); save(); go("no-apto/" + stops[0]); return; }
       save(); nextFrom(q3.id); return;
     }
-    if (el.dataset.buy) { state.cart = { plan: el.dataset.buy, mode: state.recMode === "suscripcion" ? "suscripcion" : "unica", months: (el.dataset.buy === "prev" ? 3 : (state.recMonths === 3 ? 3 : 6)), addons: [] }; track("plan_selected", { plan: el.dataset.buy, directo: true }); track("begin_checkout", { plan: el.dataset.buy, directo: true }); save(); go("checkout"); return; }
+    if (el.dataset.buy) { state.cart = { plan: el.dataset.buy, mode: (state.recMode === "suscripcion" && el.dataset.buy !== "prev") ? "suscripcion" : "unica", months: (el.dataset.buy === "prev" ? 3 : (state.recMode === "suscripcion" ? 12 : (state.recMonths === 3 ? 3 : 6))), addons: [] }; track("plan_selected", { plan: el.dataset.buy, directo: true }); track("begin_checkout", { plan: el.dataset.buy, directo: true }); save(); go("checkout"); return; }
+    if (el.hasAttribute("data-anual-switch")) {
+      var altPlan = (state.answers.sexo === "mujer") ? "mujer" : "doble";
+      if (state.cart && (location.hash || "").indexOf("#plan") === 0) { state.cart.plan = state.cart.plan === "prev" ? altPlan : state.cart.plan; state.cart.mode = "suscripcion"; state.cart.months = 12; }
+      else { state.cart = { plan: altPlan, mode: "suscripcion", months: 12, addons: [] }; }
+      state.recMode = "suscripcion"; track("plan_selected", { plan: state.cart.plan, anual: true }); save(); go("plan"); return;
+    }
     if (el.dataset.recMode) { state.recMode = el.dataset.recMode === "suscripcion" ? "suscripcion" : "unica"; save(); render(); return; }
     if (el.dataset.recMonths) { state.recMonths = +el.dataset.recMonths; save(); render(); return; }
-    if (el.dataset.plan) { state.cart = { plan: el.dataset.plan, mode: state.recMode === "suscripcion" ? "suscripcion" : "unica", months: (el.dataset.plan === "prev" ? 3 : (state.recMonths === 3 ? 3 : 6)), addons: [] }; track("plan_selected", { plan: el.dataset.plan }); save(); go("plan"); return; }
-    if (el.dataset.mode) { state.cart.mode = el.dataset.mode; save(); render(); return; }
+    if (el.dataset.plan) { state.cart = { plan: el.dataset.plan, mode: (state.recMode === "suscripcion" && el.dataset.plan !== "prev") ? "suscripcion" : "unica", months: (el.dataset.plan === "prev" ? 3 : (state.recMode === "suscripcion" ? 12 : (state.recMonths === 3 ? 3 : 6))), addons: [] }; track("plan_selected", { plan: el.dataset.plan }); save(); go("plan"); return; }
+    if (el.dataset.mode) { state.cart.mode = (el.dataset.mode === "suscripcion" && state.cart.plan !== "prev") ? "suscripcion" : "unica"; if (state.cart.mode === "suscripcion") state.cart.months = 12; else if (state.cart.months === 12) state.cart.months = 6; save(); render(); return; }
     if (el.dataset.months) { state.cart.months = +el.dataset.months; save(); render(); return; }
     if (el.dataset.addon) { var a = state.cart.addons, k = a.indexOf(el.dataset.addon); k >= 0 ? a.splice(k, 1) : a.push(el.dataset.addon); save(); render(); return; }
     if (el.hasAttribute("data-fill")) {
@@ -570,8 +579,8 @@
     var resumen = Object.keys(state.answers).map(function (k) { var v = state.answers[k]; return k + ": " + (Array.isArray(v) ? v.join(", ") : v); }).join(" | ");
     var order = {
       id: id, mock: true, created_at: new Date().toISOString(), nombre: g("nombre"), plan: cartKit().name + " · " + pl.name, plan_id: c.plan,
-      modalidad: c.mode === "unica" ? "compra_unica" : "suscripcion_mensual", meses: c.months,
-      complementos: [], kit: cartKit().name, total_conocido: tt.known, total_pendiente_precio: false, suscripcion: tt.sub ? { valor_mensual: subMonthly(cartKit()), descuento: "10 %", total_periodo: subTotal(cartKit()), ahorro: subSaving(cartKit()), meses: cartKit().months || null } : null, cobro: "el pago se procesa al comprar; reembolso del 100 % si el médico no formula", envio: "gratis a todo Colombia, empaque discreto (entrega estimada 1 a 3 días)",
+      modalidad: c.mode === "unica" ? "compra_unica" : "suscripcion_anual", meses: c.mode === "unica" ? c.months : 12,
+      complementos: [], kit: cartKit().name, total_conocido: tt.known, total_pendiente_precio: false, suscripcion: tt.sub ? { tipo: "anual", cobro: "año completo en un solo pago", total_anual: ANUAL.price, precio_referencia: ANUAL.ref, equivalente_mensual: ANUAL.monthly, descuento: "10 %", ahorro: ANUAL.save, meses: 12, renovacion: "anual, cancelable cuando quieras" } : null, cobro: "el pago se procesa al comprar; reembolso del 100 % si el médico no formula", envio: "gratis a todo Colombia, empaque discreto (entrega estimada 1 a 3 días)",
       medio_pago: (form.querySelector('input[name="pago"]:checked') || {}).value, pago_simulado: true,
       correo: g("correo"), celular: g("celular"), ciudad: g("ciudad"),
       documento: { tipo: g("tipodoc"), ultimos4: g("cedula").slice(-4) },

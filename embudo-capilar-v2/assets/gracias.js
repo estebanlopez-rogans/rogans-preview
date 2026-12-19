@@ -29,9 +29,9 @@
     return '<li class="relative"><span class="absolute -left-[35px] flex h-6 w-6 items-center justify-center rounded-full text-xs font-bold ' + (done ? "bg-primary-500 text-primary-950" : cur ? "bg-primary-950 text-white ring-4 ring-primary-100" : "bg-white text-muted border-2 border-primary-200") + '">' + (done ? CHECK : i + 1) + '</span><p class="font-semibold">' + x[0] + (cur ? ' <span class="ml-1 rounded-full bg-primary-100 px-2 py-0.5 text-xs text-primary-800">En curso</span>' : "") + '</p><p class="text-sm text-muted">' + x[1] + "</p></li>";
   }).join("") + "</ol>";
 
-  var isSub = o.modalidad === "suscripcion_mensual";
-  var mod = isSub ? "Suscripción mensual (−10 %)" + (o.meses && o.kit !== "Kit Capilar Básico" ? ", " + o.meses + " meses" : "") : "Compra única" + (o.kit !== "Kit Capilar Básico" ? ", " + o.meses + " meses" : "");
-  var total = isSub ? fmt(o.total_conocido) + (o.kit !== "Kit Capilar Básico" ? "/mes" : "") + (o.suscripcion ? " · " + fmt(o.suscripcion.total_periodo) + (o.suscripcion.meses ? " por " + o.suscripcion.meses + " meses" : "") + " · ahorras " + fmt(o.suscripcion.ahorro) : "") + " · envío gratis" : fmt(o.total_conocido) + " · envío gratis";
+  var isSub = o.modalidad === "suscripcion_anual";
+  var mod = isSub ? "Suscripción anual (−10 %), año completo, 12 meses" : "Compra única" + (o.kit !== "Kit Capilar Básico" ? ", " + o.meses + " meses" : "");
+  var total = isSub ? fmt(1278000) + "/año · año completo en un solo pago · equivale a " + fmt(106500) + "/mes · ahorras " + fmt(142000) + " · envío gratis" : fmt(o.total_conocido) + " · envío gratis";
   var payload = JSON.stringify({ orden_simulada: { id: o.id, plan: o.plan_id, modalidad: o.modalidad, meses: o.meses, complementos: o.complementos, kit: o.kit, total_conocido: o.total_conocido, suscripcion: o.suscripcion || null, cobro: o.cobro || null, medio_pago: o.medio_pago, consentimientos: o.consentimientos }, atribucion: o.attribution, odoo_lead_simulado: o.odoo_lead_simulado, eventos_simulados: (state.events || []).map(function (e) { return e.event; }) }, null, 2);
 
   root.innerHTML =
