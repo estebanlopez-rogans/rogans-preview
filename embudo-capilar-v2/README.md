@@ -12,7 +12,7 @@ Ver: https://estebanlopez-rogans.github.io/rogans-preview/embudo-capilar-v2/
 | 2. Evaluación | `/evaluacion/#q/sexo` | 14 preguntas, una por pantalla, barra de progreso, botón atrás, ilustraciones Norwood/Ludwig, salidas “no apto” con oferta de consulta médica. |
 | 3. Resultado y plan | `/evaluacion/#resultado`, `#plan` | Plan recomendado con precio (sin pedir datos), otras opciones, compra única (3 o 6 meses) o suscripción mensual, complementos. |
 | 4. Checkout simulado | `/evaluacion/#checkout` | Contacto, datos para fórmula y factura (cédula solo aquí), envío visible, medio de pago sin preseleccionar (Addi incluido), consentimientos Ley 1581 y teleconsulta. |
-| 5. Gracias | `/gracias/` | Confirmación, línea de tiempo pago → revisión médica en 24 h → fórmula → envío, próximos pasos, carga de fotos simulada, garantía, y los datos simulados que irían a Odoo. |
+| 5. Gracias | `/gracias/` | Confirmación, línea de tiempo pago → revisión médica asincrónica en 24–48 horas hábiles → fórmula → envío, próximos pasos, carga de fotos simulada, garantía, y los datos simulados que irían a Odoo. |
 | Validación | `/validacion/` | Lista de pendientes por área. |
 
 ## UTM y atribución
@@ -52,7 +52,6 @@ Ver el informe de la entrega. En corto: landing completa antes del cuestionario,
 - Lógica de recomendación de planes (Esencial Oral, Doble Acción, Minoxidil, Dutasterida, Mujer, Prevención): qué respuestas llevan a cada plan y qué síntomas sexuales o de ánimo excluyen la dutasterida
 - Si el Tónico Capilar Rogans 56 requiere fórmula y la suposición de dosis (6 meses = 2 unidades de tópicos)
 - Ilustraciones Norwood / Ludwig (son esquemas de referencia, no diagnóstico)
-- Plazo “Un médico revisa tu caso en 24 h”: no está publicado en rogansya.com; ¿horas hábiles? (hoy el sitio dice que el médico confirma el caso antes del despacho, sin plazo)
 - Proceso de revisión médica nuevo (fotos, videollamada, teleconsulta asíncrona) y expectativas de resultados de este embudo
 - Textos que citan la Resolución 1644 de 2026 (arts. 18.2 y 20) en resultado, checkout y gracias: redacción exacta y alcance clínico de la valoración asincrónica
 - Registro médico (RETHUS) de cada profesional mostrado y su autorización para aparecer en el embudo. rogansya.com publica nombre, cargo y foto, no el registro de cada uno
