@@ -21,6 +21,7 @@
   var KEY = "rogans-embudo-capilar-v2";
   var state = load() || { answers: {}, cart: null, order: null, events: [] };
   if (state.recMode !== "suscripcion") state.recMode = "unica";
+  // fotos: si se recarga la página, las vistas previas en memoria se pierden; se reinicia el conteo.
   if (!state.events) state.events = [];
   function save() { try { sessionStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
   function load() { try { return JSON.parse(sessionStorage.getItem(KEY)); } catch (e) { return null; } }
@@ -242,7 +243,7 @@
     if (idx < qs.length - 1) go("q/" + qs[idx + 1].id);
     else {
       var r = recommend();
-      if (r.stop) { state.stopFrom = id; track("quiz_no_apto", { motivo: r.stop }); save(); go("no-apto/" + r.stop); } else { track("quiz_complete", { plan_recomendado: r.main }); go("resultado"); }
+      if (r.stop) { state.stopFrom = id; track("quiz_no_apto", { motivo: r.stop }); save(); go("no-apto/" + r.stop); } else { track("quiz_complete", { plan_recomendado: r.main }); save(); go("fotos"); }
     }
   }
 
@@ -395,7 +396,7 @@
     var perfil = r.main === "prev" ? "Por ahora no describes una caída importante. Un plan de prevención te ayuda a cuidar tu cabello." :
       (a.sexo === "mujer" ? "Tu perfil sugiere una caída difusa, frecuente en mujeres." : "Tu perfil sugiere una caída con patrón hereditario u hormonal, la más frecuente en hombres.");
     return '<section class="mx-auto max-w-3xl pt-6">' +
-      '<button type="button" class="text-sm font-medium text-primary-800 hover:underline" data-back>← Revisar respuestas</button>' +
+      '<button type="button" class="text-sm font-medium text-primary-800 hover:underline" data-go="fotos">← Revisar respuestas</button>' +
       '<p class="mt-4 text-sm font-semibold text-primary-700">Tu resultado</p><h2 class="mt-1 text-3xl font-bold text-primary-950">Este es tu plan recomendado</h2>' +
       '<p class="mt-2 text-muted">' + perfil + " Es una orientación, no un diagnóstico: un médico de Rogans confirma tu caso después del pago.</p>" +
       (temporal ? '<p class="mt-3 rounded-2xl bg-primary-50 p-3 text-sm text-primary-900">Mencionaste un evento reciente (estrés, parto, dieta o enfermedad). El médico lo tendrá en cuenta, porque a veces la caída es temporal.</p>' : "") +
@@ -449,7 +450,7 @@
       (t.sub ? '<li class="flex justify-between text-primary-800"><span>Descuento por suscripción anual (−10 %)<span class="block text-xs text-muted">Cobro anual único del año completo</span></span><span class="shrink-0 font-medium">Ahorras ' + fmt(ANUAL.save) + "</span></li>" : "") +
       '<li class="flex justify-between border-t border-line pt-2"><span>Revisión médica asincrónica</span><span class="font-medium text-primary-700">Incluida, sin costo adicional</span></li>' +
       '<li class="flex justify-between"><span>Envío</span><span class="font-medium text-primary-700">Gratis a todo Colombia</span></li>' +
-      '<li class="flex justify-between"><span>Empaque</span><span class="font-medium">Discreto</span></li></ul>' +
+      '<li class="flex justify-between"><span>Empaque</span><span class="font-medium">Discreto</span></li>' + (cta ? "" : bogotaSummaryLine()) + "</ul>" +
       '<div class="mt-3 flex items-end justify-between border-t border-line pt-3"><span class="font-semibold">' + (t.sub ? "Total hoy" : "Total") + '</span><span class="text-right"><span class="block text-2xl font-bold text-primary-950" data-summary-total>' + fmt(t.known) + (t.sub ? '<span class="text-sm font-semibold">/año</span>' : "") + '</span><span class="text-xs text-muted">' + (t.sub ? "Año completo, 12 meses · cobro anual único · envío gratis incluido" : "Envío gratis incluido") + "</span></span></div>" +
       '<p class="mt-3 rounded-xl bg-primary-50 p-3 text-xs text-primary-900">El pago se procesa al comprar. Si tras la revisión médica asincrónica (24–48 horas hábiles) el médico determina que no eres apto o no formula el tratamiento, Rogans realiza el reembolso del 100 %.</p>' +
       (cta ? '<button class="btn-accent mt-4 w-full !py-4 text-lg" data-go="checkout" data-track="begin_checkout">Continuar al pago</button><p class="mt-2 text-center text-xs text-muted">Financiación con 0 % de interés para tratamientos médicos: <a class="underline" href="' + URL_FIN + '" target="_blank" rel="noopener">solicítala aquí</a></p>' : "") + "</aside>";
@@ -482,17 +483,113 @@
       secondaryCita() + "</section>";
   }
 
+  // ---------- paso opcional: fotos de la zona capilar (21-dic-2026) ----------
+  // Las fotos son OPCIONALES y no requeridas; nunca bloquean el avance ni la compra.
+  // Prototipo: las imágenes solo se previsualizan en el navegador (memoria de la pestaña); no se suben ni se envían.
+  var photoFiles = [];
+  var MAX_PHOTOS = 6, MAX_PHOTO_BYTES = 15 * 1024 * 1024;
+  function photoMeta() { return photoFiles.map(function (f) { return { nombre: f.name, tipo: f.type || "image", tamano_kb: Math.round(f.size / 1024) }; }); }
+  function syncPhotos() {
+    state.fotos = state.fotos || {};
+    state.fotos.cantidad = photoFiles.length;
+    state.fotos.archivos = photoMeta();
+    if (photoFiles.length) state.fotos.estado = "subidas_en_evaluacion";
+    else if (state.fotos.estado === "subidas_en_evaluacion") state.fotos.estado = "pendiente_para_despues";
+    save();
+  }
+  function fmtSize(b) { return b >= 1024 * 1024 ? (b / 1024 / 1024).toFixed(1).replace(".", ",") + " MB" : Math.max(1, Math.round(b / 1024)) + " KB"; }
+  function savedMeta() { var f = state.fotos || {}; return (!photoFiles.length && Array.isArray(f.archivos)) ? f.archivos : []; }
+  function photoListHtml() {
+    var saved = savedMeta();
+    if (saved.length) return '<ul class="mt-4 grid gap-2" data-fotos-lista aria-label="Fotos agregadas">' + saved.map(function (f) {
+        return '<li class="flex items-center gap-3 rounded-2xl border border-line bg-surface p-3 text-sm" data-foto-item><span aria-hidden="true">🖼️</span><span class="truncate font-medium text-ink">' + esc(f.nombre) + "</span></li>";
+      }).join("") + '</ul><p class="mt-2 text-xs text-muted">Recargaste la página: conservamos los nombres de tus fotos en esta sesión. Si quieres, puedes elegirlas de nuevo.</p>' +
+      '<button type="button" class="mt-2 min-h-[44px] rounded-full border border-line bg-white px-4 text-sm font-semibold text-ink hover:border-primary-600" data-fotos-limpiar>Quitar estas fotos</button>';
+    if (!photoFiles.length) return '<p class="mt-4 text-sm text-muted" data-fotos-vacio>Todavía no has agregado fotos.</p>';
+    return '<ul class="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3" data-fotos-lista aria-label="Fotos agregadas">' + photoFiles.map(function (f, i) {
+      var prev = f.url ? '<img src="' + f.url + '" alt="Vista previa de ' + esc(f.name) + '" class="aspect-square w-full rounded-xl bg-white object-cover ring-1 ring-line">'
+        : '<div class="flex aspect-square w-full items-center justify-center rounded-xl bg-white text-3xl ring-1 ring-line" aria-hidden="true">🖼️</div>';
+      return '<li class="rounded-2xl border border-line bg-surface p-2" data-foto-item>' + prev +
+        '<p class="mt-2 truncate text-xs font-medium text-ink" title="' + esc(f.name) + '">' + esc(f.name) + '</p><p class="text-xs text-muted">' + fmtSize(f.size) + "</p>" +
+        '<button type="button" class="mt-2 min-h-[44px] w-full rounded-full border border-line bg-white px-3 text-sm font-semibold text-ink hover:border-primary-600" data-foto-quitar="' + i + '" aria-label="Quitar ' + esc(f.name) + '">Quitar</button></li>';
+    }).join("") + "</ul>";
+  }
+  function viewFotos() {
+    if (!state.answers.sexo) { go("q/sexo"); return ""; }
+    var r = recommend();
+    if (r.stop) { go("no-apto/" + r.stop); return ""; }
+    setProgress(100);
+    var n = photoFiles.length || savedMeta().length;
+    return '<section class="mx-auto max-w-xl pt-6" data-fotos-step>' +
+      '<div class="flex items-center justify-between text-sm text-muted"><button type="button" class="font-medium text-primary-800 hover:underline" data-fotos-atras>← Atrás</button><span>Paso opcional</span></div>' +
+      '<p class="mt-5"><span class="inline-flex rounded-full bg-primary-100 px-3 py-1 text-xs font-bold text-primary-900" data-fotos-opcional>Opcional · no es requerido</span></p>' +
+      '<h2 class="mt-3 text-2xl font-bold leading-snug text-primary-950">¿Quieres subir fotos de tu zona capilar?</h2>' +
+      '<p class="mt-2 text-muted">Puedes subir fotos de la parte frontal, la coronilla o la zona afectada, con buena luz. Ayudan al médico a conocer mejor tu caso.</p>' +
+      '<p class="mt-3 rounded-2xl bg-primary-50 p-3 text-sm text-primary-900"><strong>Subir fotos es opcional y no es requerido.</strong> También puedes hacerlo después: si el médico las necesita, te las pedirá luego del pago. Puedes continuar sin subir ninguna foto.</p>' +
+      '<div class="mt-5 rounded-3xl border-2 border-dashed border-line bg-surface p-5 text-center">' +
+      '<input type="file" id="fotos-input" class="sr-only" accept="image/*" multiple data-fotos-input>' +
+      '<label for="fotos-input" class="btn-primary w-full cursor-pointer sm:w-auto" data-fotos-label>📷 ' + (n ? "Agregar más fotos" : "Elegir fotos") + "</label>" +
+      '<p class="mt-2 text-xs text-muted">Puedes elegir varias fotos a la vez (hasta ' + MAX_PHOTOS + '). En este prototipo las fotos no se envían ni se guardan fuera de tu navegador.</p></div>' +
+      '<p id="fotos-msg" class="mt-3 hidden text-sm text-red-600" role="alert" data-fotos-msg></p>' +
+      photoListHtml() +
+      '<div class="mt-6 grid gap-3">' +
+      (n ? '<button type="button" class="btn-accent w-full !py-4" data-fotos-continuar>Continuar con ' + n + (n === 1 ? " foto" : " fotos") + "</button>" : '<button type="button" class="btn-accent w-full !py-4" data-fotos-continuar>Continuar sin fotos</button>') +
+      '<button type="button" class="btn-ghost w-full" data-fotos-omitir>Omitir por ahora, subir después</button></div>' +
+      '<p class="mt-3 text-center text-xs text-muted">Ninguna de estas opciones afecta tu resultado ni tu compra.</p>' +
+      "</section>" + '<div class="mx-auto max-w-xl">' + trust(true) + "</div>";
+  }
+  function fotosDone(omitir) {
+    if (photoFiles.length || !savedMeta().length) syncPhotos();
+    var n = (state.fotos && state.fotos.cantidad) || 0;
+    state.fotos.estado = n ? "subidas_en_evaluacion" : "pendiente_para_despues";
+    state.fotos.omitido = !n;
+    track(n ? "fotos_agregadas" : "fotos_omitidas", { cantidad: n, boton: omitir ? "omitir" : "continuar" });
+    save(); go("resultado");
+  }
+
+  // ---------- pregunta antes de comprar: ¿Estás en Bogotá? (21-dic-2026) ----------
+  function bogotaLabel() { return state.bogota === "si" ? "Sí, estoy en Bogotá" : state.bogota === "no" ? "No, estoy en otra ciudad" : "Sin responder"; }
+  function bogotaInfo() {
+    return { respuesta: state.bogota || null, etiqueta: bogotaLabel(), en_bogota: state.bogota ? state.bogota === "si" : null };
+  }
+  function fotosInfo() {
+    var f = state.fotos || {};
+    return { opcional: true, requerido: false, estado: f.estado || "no_respondido", cantidad: f.cantidad || 0, archivos: f.archivos || [], nota: "Las fotos son opcionales; también se pueden subir después del pago." };
+  }
+  function bogotaSummaryLine() {
+    return '<li class="flex justify-between gap-3" data-resumen-bogota><span>¿Estás en Bogotá?</span><span class="text-right font-medium">' + esc(bogotaLabel()) +
+      (state.bogota ? ' <button type="button" class="ml-1 text-xs font-medium text-primary-800 underline underline-offset-2" data-go="bogota">Cambiar</button>' : "") + "</span></li>";
+  }
+  function viewBogota() {
+    if (!state.cart) { go(state.answers.sexo ? "resultado" : "inicio"); return ""; }
+    setProgress(null);
+    var opts = [["si", "Sí, estoy en Bogotá"], ["no", "No, estoy en otra ciudad"]];
+    return '<section class="mx-auto max-w-xl pt-6" data-bogota-step>' +
+      '<button type="button" class="text-sm font-medium text-primary-800 hover:underline" data-go="plan">← Volver a tu plan</button>' +
+      '<p class="mt-5 text-sm font-semibold text-primary-700">Antes de comprar</p>' +
+      '<h2 class="mt-1 text-2xl font-bold leading-snug text-primary-950 sm:text-3xl">¿Estás en Bogotá?</h2>' +
+      '<p class="mt-2 text-muted">Nos ayuda a coordinar tu envío o, si lo prefieres, la recogida en nuestra sede de Bogotá.</p>' +
+      '<div class="mt-6 grid gap-3" role="radiogroup" aria-label="¿Estás en Bogotá?">' + opts.map(function (o) {
+        var on = state.bogota === o[0];
+        return '<button type="button" role="radio" class="opt" data-bogota="' + o[0] + '" aria-checked="' + on + '"><span class="flex h-5 w-5 shrink-0 items-center justify-center rounded-full border-2 border-line text-white ' + (on ? "bg-primary-600 border-primary-600" : "") + '">' + (on ? CHECK : "") + "</span>" + o[1] + "</button>";
+      }).join("") + "</div>" +
+      '<p class="mt-4 rounded-xl bg-surface p-3 text-xs text-muted">El envío es gratis a todo Colombia. Tu respuesta no cambia el precio ni tu plan.</p>' +
+      "</section>";
+  }
+
   // ---------- router ----------
-  var TITLES = { q: "Evaluación capilar", "no-apto": "Te recomendamos una consulta", resultado: "Tu plan recomendado", plan: "Configura tu plan", checkout: "Finaliza tu pedido", consulta: "Agenda tu consulta" };
+  var TITLES = { q: "Evaluación capilar", fotos: "Fotos de tu zona capilar (opcional)", bogota: "¿Estás en Bogotá?", "no-apto": "Te recomendamos una consulta", resultado: "Tu plan recomendado", plan: "Configura tu plan", checkout: "Finaliza tu pedido", consulta: "Agenda tu consulta" };
   function render() {
     var h = (location.hash || "").slice(1), parts = h.split("/"), html = "";
     if (!h) { location.replace("#q/sexo"); return; }
     if (parts[0] === "inicio" || parts[0] === "como-funciona") { location.href = "../" + (window.RogansAttr ? window.RogansAttr.qs() : "") + (parts[0] === "como-funciona" ? "#como-funciona" : ""); return; }
     if (parts[0] === "q") html = viewQuestion(parts[1]);
     else if (parts[0] === "no-apto") html = viewNoApto(parts[1]);
+    else if (parts[0] === "fotos") html = viewFotos();
+    else if (parts[0] === "bogota") html = viewBogota();
     else if (parts[0] === "resultado") html = viewResultado();
     else if (parts[0] === "plan") html = viewPlan();
-    else if (parts[0] === "checkout") html = viewCheckout();
+    else if (parts[0] === "checkout") { if (state.cart && !state.bogota) { location.replace("#bogota"); return; } html = viewCheckout(); }
     else if (parts[0] === "consulta") html = viewConsulta();
     else { location.replace("#q/sexo"); return; }
     if (html) { $app.innerHTML = html; window.scrollTo(0, 0); $app.focus({ preventScroll: true }); document.title = (TITLES[parts[0]] || "Evaluación") + " · Rogans"; }
@@ -502,10 +599,16 @@
 
   // ---------- eventos ----------
   $app.addEventListener("click", function (e) {
-    var el = e.target.closest("[data-go],[data-single],[data-multi],[data-next],[data-back],[data-back-stop],[data-buy],[data-plan],[data-rec-months],[data-rec-mode],[data-anual-switch],[data-mode],[data-months],[data-addon],[data-fill],[data-photos],[data-restart]");
+    var el = e.target.closest("[data-go],[data-single],[data-multi],[data-next],[data-back],[data-back-stop],[data-buy],[data-plan],[data-rec-months],[data-rec-mode],[data-anual-switch],[data-mode],[data-months],[data-addon],[data-fill],[data-photos],[data-restart],[data-fotos-continuar],[data-fotos-omitir],[data-fotos-atras],[data-foto-quitar],[data-fotos-limpiar],[data-bogota]");
     if (!el) return;
     var h = (location.hash || "").slice(1).split("/");
-    if (el.dataset.go) { if (el.tagName === "A") return; if (el.dataset.track) track(el.dataset.track, { plan: state.cart && state.cart.plan }); go(el.dataset.go); return; }
+    if (el.dataset.go) { if (el.tagName === "A") return; if (el.dataset.track) track(el.dataset.track, { plan: state.cart && state.cart.plan }); var dest = el.dataset.go; if (dest === "checkout" && state.cart && !state.bogota) dest = "bogota"; go(dest); return; }
+    if (el.hasAttribute("data-fotos-continuar")) { fotosDone(false); return; }
+    if (el.hasAttribute("data-fotos-omitir")) { fotosDone(true); return; }
+    if (el.hasAttribute("data-fotos-atras")) { var qsF = visibleQ(); go("q/" + qsF[qsF.length - 1].id); return; }
+    if (el.dataset.fotoQuitar != null) { var qi = +el.dataset.fotoQuitar; if (photoFiles[qi]) { if (photoFiles[qi].url) { try { URL.revokeObjectURL(photoFiles[qi].url); } catch (e) {} } photoFiles.splice(qi, 1); } syncPhotos(); render(); return; }
+    if (el.hasAttribute("data-fotos-limpiar")) { state.fotos = { cantidad: 0, archivos: [], estado: "pendiente_para_despues" }; save(); render(); return; }
+    if (el.dataset.bogota) { state.bogota = el.dataset.bogota === "si" ? "si" : "no"; track("ubicacion_bogota", { respuesta: state.bogota }); save(); go("checkout"); return; }
     if (el.hasAttribute("data-back")) { history.length > 1 ? history.back() : go("inicio"); return; }
     if (el.hasAttribute("data-back-stop")) { go("q/" + (state.stopFrom || "sexo")); return; }
     if (el.dataset.single != null && h[0] === "q") {
@@ -556,7 +659,20 @@
     if (e.target.matches("input,select,textarea")) { e.target.classList.remove("border-red-500"); e.target.removeAttribute("aria-invalid"); }
     if (e.target.name === "pago") document.getElementById("pago-err").classList.add("hidden");
   });
-  $app.addEventListener("change", function (e) { if (e.target.name === "pago") document.getElementById("pago-err").classList.add("hidden"); });
+  $app.addEventListener("change", function (e) {
+    if (e.target.name === "pago") document.getElementById("pago-err").classList.add("hidden");
+    if (e.target.id === "fotos-input") {
+      var files = Array.prototype.slice.call(e.target.files || []), rejected = [];
+      files.forEach(function (f) {
+        var isImg = /^image\//.test(f.type || "") || /\.(jpe?g|png|gif|webp|heic|heif|bmp)$/i.test(f.name || "");
+        if (!isImg || f.size > MAX_PHOTO_BYTES || photoFiles.length >= MAX_PHOTOS) { rejected.push(f.name); return; }
+        var url = null; try { if (window.URL && URL.createObjectURL && !/hei[cf]/i.test(f.type + f.name)) url = URL.createObjectURL(f); } catch (x) {}
+        photoFiles.push({ name: f.name, size: f.size, type: f.type, url: url });
+      });
+      syncPhotos(); render();
+      if (rejected.length) { var m = document.getElementById("fotos-msg"); if (m) { m.textContent = "No agregamos: " + rejected.join(", ") + ". Solo imágenes de hasta 15 MB, máximo " + MAX_PHOTOS + " fotos."; m.classList.remove("hidden"); } }
+    }
+  });
   function keepText(q) { var t = document.getElementById("qtext"); if (q && q.text && t) state.answers[q.id + "_texto"] = t.value; }
 
   $app.addEventListener("submit", function (e) {
@@ -585,13 +701,14 @@
       correo: g("correo"), celular: g("celular"), ciudad: g("ciudad"),
       documento: { tipo: g("tipodoc"), ultimos4: g("cedula").slice(-4) },
       consentimientos: { ley1581: true, teleconsulta_asincrona: true, whatsapp_seguimiento: !!document.getElementById("cwa").checked },
+      ubicacion_bogota: bogotaInfo(), fotos_evaluacion: fotosInfo(),
       attribution: at,
       odoo_lead_simulado: { model: "crm.lead", values: {
         name: "Embudo capilar v2 · " + pl.name, contact_name: g("nombre"), phone: g("celular"), email_from: g("correo"), city: g("ciudad"),
-        description: "Respuestas del cuestionario (orientativo, no es diagnóstico) — " + resumen,
+        description: "Respuestas del cuestionario (orientativo, no es diagnóstico) — " + resumen + " | ¿Estás en Bogotá?: " + bogotaLabel() + " | Fotos en la evaluación (opcional): " + (((state.fotos && state.fotos.cantidad) || 0) ? state.fotos.cantidad + " foto(s)" : "sin fotos, puede subirlas después"),
         utm_source: at.utm_source || null, utm_medium: at.utm_medium || null, utm_campaign: at.utm_campaign || null, utm_term: at.utm_term || null, utm_content: at.utm_content || null,
         x_ttclid: at.ttclid || null, x_gclid: at.gclid || null, x_fbclid: at.fbclid || null, x_fuente_inferida: at.source_inferred || null,
-        x_landing_url: at.landing_url || null, x_referrer: at.referrer || null, x_plan: c.plan, x_modalidad: c.mode, x_total_conocido: tt.known, tag: "embudo-capilar-v2-prueba"
+        x_landing_url: at.landing_url || null, x_referrer: at.referrer || null, x_plan: c.plan, x_modalidad: c.mode, x_en_bogota: state.bogota || null, x_fotos_evaluacion: (state.fotos && state.fotos.cantidad) || 0, x_total_conocido: tt.known, tag: "embudo-capilar-v2-prueba"
       } }
     };
     state.order = order; track("purchase_mock", { order_id: id, total_conocido: tt.known });
