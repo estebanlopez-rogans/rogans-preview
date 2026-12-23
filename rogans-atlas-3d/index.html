@@ -1,0 +1,308 @@
+<!--
+    Formato JSON schemaVersion 1 para historia clínica o carga local.
+    Campos de cada resultado: id, exam, value, valueText, inequality, unit,
+    referenceRange {low, high, text}, flag, date, previousReadings, bodySystem,
+    organs, page, nonNumeric, finding. El archivo no se envía a ningún servidor.
+  -->
+<!doctype html>
+<html lang="es-CO">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#00D0C0">
+  <title>Rogans · Atlas de resultados 3D</title>
+  <link rel="icon" href="./logo.svg">
+  <style>@font-face{font-family:Poppins;src:url("./fonts/Poppins-Regular.ttf") format("truetype");font-weight:400;font-display:swap;}
+@font-face{font-family:Poppins;src:url("./fonts/Poppins-Medium.ttf") format("truetype");font-weight:500;font-display:swap;}
+@font-face{font-family:Poppins;src:url("./fonts/Poppins-SemiBold.ttf") format("truetype");font-weight:600;font-display:swap;}
+@font-face{font-family:Poppins;src:url("./fonts/Poppins-Bold.ttf") format("truetype");font-weight:700;font-display:swap;}
+
+
+
+
+
+:root {
+  --accent: #3E6BF8;
+  --ink: #373737;
+  --bg: #070b14;
+  --panel: rgba(12, 18, 32, 0.92);
+  --text: #f4f7fb;
+  --muted: #c5d0e0;
+  --line: rgba(255,255,255,0.12);
+  --ok: #7ddea0;
+  --high: #ffb4a8;
+  --low: #ffd27a;
+  --unk: #d0c4ff;
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body {
+  font-family: Poppins, system-ui, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100%;
+}
+button, input { font-family: inherit; }
+button {
+  color: #f4f7fb;
+  background: rgba(255,255,255,0.06);
+  border: 1px solid rgba(255,255,255,0.22);
+}
+[hidden] { display: none !important; }
+a { color: #d6e4ff; }
+
+.demo-banner {
+  background: #111827;
+  color: #e8eef8;
+  font-size: 12px;
+  padding: 6px 12px;
+  text-align: center;
+  border-bottom: 1px solid var(--line);
+}
+
+.app {
+  display: grid;
+  grid-template-columns: 240px 1fr 360px;
+  grid-template-rows: auto 1fr auto;
+  height: calc(100% - 28px);
+  min-height: 640px;
+}
+
+.topbar {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--line);
+  background: rgba(8, 12, 22, 0.9);
+}
+.brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.brand img { height: 28px; width: auto; }
+.brand strong { font-size: 14px; font-weight: 600; white-space: nowrap; }
+.top-actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.btn, .chip, .sys-btn, .icon-btn {
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--text);
+  border-radius: 999px;
+  padding: 8px 12px;
+  cursor: pointer;
+}
+.btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+.btn.ghost { background: rgba(255,255,255,0.04); }
+body.brand-teal .btn.primary { color: #10211f; }
+
+.sidebar {
+  border-right: 1px solid var(--line);
+  padding: 12px;
+  overflow: auto;
+  background: rgba(8, 12, 20, 0.7);
+}
+.case {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  width: 100%;
+  text-align: left;
+  background: rgba(255,255,255,0.04);
+  border: 1px solid var(--line);
+  color: var(--text);
+  border-radius: 14px;
+  padding: 10px;
+  cursor: pointer;
+  margin-bottom: 12px;
+}
+.avatar {
+  width: 44px; height: 44px; border-radius: 50%;
+  display: grid; place-items: center;
+  background: var(--accent); color: #fff; font-weight: 700;
+}
+body.brand-teal .avatar { color: #10211f; }
+.case small, .sys-btn small { display: block; color: var(--muted); font-size: 11px; }
+.sys-btn { width: 100%; border-radius: 12px; text-align: left; margin-bottom: 6px; }
+.sys-btn:hover, .chip.on, .sys-btn:focus-visible { border-color: var(--accent); }
+
+.stage {
+  position: relative;
+  min-height: 360px;
+  background:
+    radial-gradient(circle at 50% 40%, rgba(62,107,248,0.16), transparent 42%),
+    radial-gradient(circle at 50% 80%, rgba(255,255,255,0.04), transparent 40%),
+    #070b14;
+}
+body.brand-teal .stage {
+  background:
+    radial-gradient(circle at 50% 40%, rgba(0,208,192,0.14), transparent 42%),
+    #101011;
+}
+#webgl-root, #scene { width: 100%; height: 100%; display: block; }
+.stage-note {
+  position: absolute; left: 12px; bottom: 12px;
+  font-size: 11px; color: var(--muted);
+  background: rgba(0,0,0,0.45); padding: 6px 8px; border-radius: 8px;
+}
+.controls {
+  position: absolute; right: 10px; top: 10px;
+  display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end; max-width: 280px;
+}
+.controls button { font-size: 12px; padding: 6px 10px; background: rgba(8,12,22,0.88); color: #f4f7fb; border: 1px solid rgba(255,255,255,0.28); }
+#layers-pop {
+  position: absolute; right: 10px; top: 118px;
+  background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 10px;
+  display: grid; gap: 6px; font-size: 13px;
+}
+#organ-tags { position: absolute; inset: 0; pointer-events: none; }
+.float-tag {
+  position: absolute; pointer-events: auto;
+  background: #0c1220; color: #fff; border: 1px solid var(--accent);
+  border-radius: 999px; padding: 4px 8px; font-size: 11px; cursor: pointer;
+}
+
+.panel {
+  border-left: 1px solid var(--line);
+  background: var(--panel);
+  overflow: auto;
+  padding: 16px;
+}
+.panel h2 { margin: 0 0 8px; font-size: 22px; }
+.panel h3 { margin: 14px 0 4px; font-size: 14px; color: #fff; }
+.panel p, .panel li { color: #e6edf7; line-height: 1.45; font-size: 14px; }
+.kicker { color: var(--accent); font-size: 12px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; margin: 0 0 6px; }
+.lead { color: var(--muted); }
+.stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 12px 0; }
+.stats div { background: rgba(255,255,255,0.04); border-radius: 12px; padding: 10px; text-align: center; }
+.stats strong { display: block; font-size: 22px; }
+.stats span { color: var(--muted); font-size: 12px; }
+.cta-row, .tour-nav { display: flex; gap: 8px; flex-wrap: wrap; margin: 12px 0; }
+.linkish { background: none; border: 0; color: #d6e4ff; text-decoration: underline; cursor: pointer; padding: 0; }
+.fine, .sources, .note { font-size: 12px; color: var(--muted); }
+.note { background: rgba(255,255,255,0.04); padding: 8px; border-radius: 8px; }
+.flag { display: inline-block; border-radius: 999px; padding: 2px 8px; font-size: 12px; font-weight: 600; }
+.flag.ok, em.ok { color: #0d2a18; background: var(--ok); }
+.flag.high, em.high { color: #3a120c; background: var(--high); }
+.flag.low, em.low { color: #3a2a08; background: var(--low); }
+.flag.unk, em.unk { color: #22183a; background: var(--unk); }
+.range-track { height: 8px; border-radius: 99px; background: linear-gradient(90deg, #5b6b86, var(--accent)); position: relative; margin: 10px 0 4px; }
+.range-mark { position: absolute; top: -4px; width: 4px; height: 16px; background: #fff; border-radius: 2px; }
+.range-labels { display: flex; justify-content: space-between; color: var(--muted); font-size: 11px; }
+.tags { display: flex; flex-wrap: wrap; gap: 6px; }
+.tag { border-radius: 12px; text-align: left; background: #121a2b; color: #fff; }
+.tag small { display: block; color: #d5deea; }
+.tag.high { border-color: var(--high); }
+.tag.low { border-color: var(--low); }
+.search { display: grid; gap: 4px; font-size: 13px; margin: 8px 0; }
+.search input { padding: 8px 10px; border-radius: 10px; border: 1px solid var(--line); background: #0c1220; color: #fff; }
+.filters { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+.result-list { list-style: none; padding: 0; margin: 0 0 12px; }
+.result-list button, .prio button {
+  width: 100%; text-align: left; background: rgba(255,255,255,0.03); color: #fff;
+  border: 1px solid var(--line); border-radius: 10px; padding: 8px; margin-bottom: 6px; cursor: pointer;
+}
+.result-list strong { float: right; }
+.result-list em { font-style: normal; font-size: 11px; border-radius: 99px; padding: 1px 6px; margin-left: 6px; }
+.prio { padding-left: 18px; }
+.trend { color: var(--accent); margin: 8px 0; }
+.footer {
+  grid-column: 1 / -1;
+  display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+  padding: 8px 12px; border-top: 1px solid var(--line); font-size: 12px; color: var(--muted);
+}
+#fallback { padding: 16px; }
+#fallback-map { display: flex; flex-wrap: wrap; gap: 8px; }
+#load-msg { font-size: 12px; color: var(--muted); }
+
+@media (max-width: 900px) {
+  .app {
+    display: flex;
+    flex-direction: column;
+    height: auto;
+    min-height: 100%;
+  }
+  .topbar { order: 1; }
+  .sidebar { order: 2; border-right: 0; border-bottom: 0; padding-bottom: 0; }
+  .stage { order: 3; min-height: 46vh; height: 46vh; }
+  .panel { order: 4; border-left: 0; border-top: 1px solid var(--line); }
+  #systems { order: 5; display: flex; gap: 6px; overflow-x: auto; padding: 8px 12px 12px; border-bottom: 1px solid var(--line); }
+  .footer { order: 6; }
+  .topbar { flex-direction: column; align-items: stretch; }
+  .brand { justify-content: flex-start; }
+  .brand strong { font-size: 13px; }
+  .top-actions { width: 100%; }
+  .top-actions .btn { flex: 1 1 auto; text-align: center; }
+  .controls { max-width: 100%; left: 8px; right: 8px; }
+  .sidebar { display: contents; }
+  .case { order: 2; margin: 10px 12px; width: calc(100% - 24px); }
+  .sys-btn { width: auto; min-width: 140px; margin-bottom: 0; }
+}
+</style>
+</head>
+<body class="brand-teal">
+  <div class="demo-banner" data-testid="demo-banner">Datos de ejemplo · paciente ficticio · anatomía ilustrativa, no es un escaneo · no diagnostica ni reemplaza una consulta</div>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <img id="brand-logo" alt="Rogans" width="120" height="32">
+        <strong id="brand-name">Rogans · Atlas de resultados 3D</strong>
+      </div>
+      <div class="top-actions">
+        <button type="button" class="btn ghost" id="btn-all" data-testid="open-all-top">Todos los resultados</button>
+        <label class="btn ghost">Cargar JSON
+          <input id="json-file" data-testid="json-file" type="file" accept="application/json,.json" hidden>
+        </label>
+        <a class="btn primary" id="cta" href="https://rogansya.com/examenes-medicos/" target="_blank" rel="noopener noreferrer">Agenda o compra tus exámenes</a>
+      </div>
+    </header>
+    <aside class="sidebar">
+      <button type="button" class="case" id="case-file" data-testid="case-file">
+        <span class="avatar" id="case-initials">AM</span>
+        <span>
+          <strong id="case-name">A. M.</strong>
+          <small id="case-meta"></small>
+        </span>
+      </button>
+      <nav id="systems" aria-label="Sistemas del cuerpo"></nav>
+    </aside>
+    <section class="stage" id="stage">
+      <div id="webgl-root">
+        <canvas id="scene" data-testid="scene"></canvas>
+      </div>
+      <div id="fallback" hidden>
+        <p>Este equipo no muestra WebGL. Puedes revisar los mismos resultados en esta vista 2D.</p>
+        <div id="fallback-map" data-testid="fallback-map"></div>
+      </div>
+      <div class="controls" data-testid="controls">
+        <button type="button" id="btn-isolate" data-testid="isolate">Aislar órgano</button>
+        <button type="button" id="btn-rotate" data-testid="rotate">Rotar</button>
+        <button type="button" id="btn-zoom-in" data-testid="zoom-in">Zoom +</button>
+        <button type="button" id="btn-zoom-out" data-testid="zoom-out">Zoom −</button>
+        <button type="button" id="btn-reset" data-testid="reset">Restablecer</button>
+        <button type="button" id="btn-layers" data-testid="layers">Capas</button>
+        <button type="button" id="btn-pause" data-testid="pause" aria-pressed="false">Pausa</button>
+        <button type="button" id="btn-motion" data-testid="reduced-motion" aria-pressed="false">Movimiento reducido</button>
+        <button type="button" id="btn-voice" data-testid="voice" aria-pressed="false">Narración</button>
+      </div>
+      <div id="layers-pop" hidden>
+        <label><input type="checkbox" data-layer="body" checked> Cuerpo</label>
+        <label><input type="checkbox" data-layer="organs" checked> Órganos</label>
+        <label><input type="checkbox" data-layer="skeleton" checked> Esqueleto</label>
+        <label><input type="checkbox" data-layer="vessels" checked> Vasos</label>
+      </div>
+      <div id="organ-tags"></div>
+      <p class="stage-note">Modelo ilustrativo. No es un escaneo del paciente.</p>
+    </section>
+    <aside class="panel" id="panel">
+      <div id="panel-body" data-testid="panel"></div>
+    </aside>
+    <footer class="footer">
+      <span id="load-msg">El JSON se lee solo en este navegador.</span>
+      <span>IPS en Bogotá · demostración con datos ficticios</span>
+    </footer>
+  </div>
+  <script>window.ATLAS_BRAND = {"id":"rogans","product":"Rogans · Atlas de resultados 3D","title":"Rogans · Atlas de resultados 3D","accent":"#00D0C0","ink":"#292728","bg":"#101011","scan":"#00D0C0","ctaUrl":"https://rogansya.com/examenes-medicos/","ctaLabel":"Agenda o compra tus exámenes","logo":"./logo.svg"};</script>
+  <script src="./atlas.js"></script>
+</body>
+</html>
