@@ -1,0 +1,1410 @@
+{
+  "schemaVersion": 1,
+  "kind": "atlas-resultados",
+  "demo": true,
+  "patient": {
+    "initials": "AM",
+    "displayName": "A. M.",
+    "ageYears": 46,
+    "sex": "masculino",
+    "note": "Paciente ficticio de demostración. No corresponde a una persona real."
+  },
+  "report": {
+    "labName": "Laboratorio de ejemplo",
+    "collectedAt": "2026-11-18",
+    "reportedAt": "2026-11-19",
+    "pages": 4,
+    "fasting": true
+  },
+  "results": [
+    {
+      "inequality": null,
+      "previousReadings": [],
+      "nonNumeric": false,
+      "finding": null,
+      "value": 15.2,
+      "unit": "g/dL",
+      "id": "hb",
+      "exam": "Hemoglobina",
+      "valueText": "15,2",
+      "referenceRange": {
+        "low": 13.5,
+        "high": 17.5,
+        "text": "13,5 – 17,5 g/dL"
+      },
+      "flag": "N",
+      "date": "2026-11-18",
+      "bodySystem": "hematologico",
+      "organs": [
+        "body"
+      ],
+      "page": 1,
+      "educationId": "hb"
+    },
+    {
+      "inequality": null,
+      "previousReadings": [],
+      "nonNumeric": false,
+      "finding": null,
+      "value": 45.1,
+      "unit": "%",
+      "id": "hct",
+      "exam": "Hematocrito",
+      "valueText": "45,1",
+      "referenceRange": {
+        "low": 41,
+        "high": 50,
+        "text": "41 – 50 %"
+      },
+      "flag": "N",
+      "date": "2026-11-18",
+      "bodySystem": "hematologico",
+      "organs": [
+        "body"
+      ],
+      "page": 1,
+      "educationId": "hct"
+    },
+    {
+      "inequality": null,
+      "previousReadings": [],
+      "nonNumeric": false,
+      "finding": null,
+      "value": 5.1,
+      "unit": "×10^6/µL",
+      "id": "rbc",
+      "exam": "Eritrocitos",
+      "valueText": "5,10",
+      "referenceRange": {
+        "low": 4.5,
+        "high": 5.9,
+        "text": "4,50 – 5,90 ×10^6/µL"
+      },
+      "flag": "N",
+      "date": "2026-11-18",
+      "bodySystem": "hematologico",
+      "organs": [
+        "body"
+      ],
+      "page": 1,
+      "educationId": "rbc"
+    },
+    {
+      "inequality": null,
+      "previousReadings": [],
+      "nonNumeric": false,
+      "finding": null,
+      "value": 6.8,
+      "unit": "×10^3/µL",
+      "id": "wbc",
+      "exam": "Leucocitos",
+      "valueText": "6,8",
+      "referenceRange": {
+        "low": 4.5,
+        "high": 11,
+        "text": "4,5 – 11,0 ×10^3/µL"
+      },
+      "flag": "N",
+      "date": "2026-11-18",
+      "bodySystem": "hematologico",
+      "organs": [
+        "body"
+      ],
+      "page": 1,
+      "educationId": "wbc"
+    },
+    {
+      "inequality": null,
+      "previousReadings": [],
+      "nonNumeric": false,
+      "finding": null,
+      "value": 242,
+      "unit": "×10^3/µL",
+      "id": "plt",
+      "exam": "Plaquetas",
+      "valueText": "242",
+      "referenceRange": {
+        "low": 150,
+        "high": 400,
+        "text": "150 – 400 ×10^3/µL"
+      },
+      "flag": "N",
+      "date": "2026-11-18",
+      "bodySystem": "hematologico",
+      "organs": [
+        "body"
+      ],
+      "page": 1,
+      "educationId": "plt"
+    },
+    {
+      "inequality": null,
+      "previousReadings": [],
+      "nonNumeric": false,
+      "finding": null,
+      "value": 88,
+      "unit": "fL",
+      "id": "mcv",
+      "exam": "Volumen corpuscular medio",
+      "valueText": "88",
+      "referenceRange": {
+        "low": 80,
+        "high": 100,
+        "text": "80 – 100 fL"
+      },
+      "flag": "N",
+      "date": "2026-11-18",
+      "bodySystem": "hematologico",
+      "organs": [
+        "body"
+      ],
+      "page": 1,
+      "educationId": "mcv"
+    },
+    {
+      "inequality": null,
+      "previousReadings": [],
+      "nonNumeric": false,
+      "finding": null,
+      "value": 29.8,
+      "unit": "pg",
+      "id": "mch",
+      "exam": "Hemoglobina corpuscular media",
+      "valueText": "29,8",
+      "referenceRange": {
+        "low": 27,
+        "high": 33,
+        "text": "27 – 33 pg"
+      },
+      "flag": "N",
+      "date": "2026-11-18",
+      "bodySystem": "hematologico",
+      "organs": [
+        "body"
+      ],
+      "page": 1,
+      "educationId": "mch"
+    },
+    {
+      "inequality": null,
+      "previousReadings": [],
+      "nonNumeric": false,
+      "finding": null,
+      "value": 33.7,
+      "unit": "g/dL",
+      "id": "mchc",
+      "exam": "Concentración de hemoglobina corpuscular media",
+      "valueText": "33,7",
+      "referenceRange": {
+        "low": 32,
+        "high": 36,
+        "text": "32 – 36 g/dL"
+      },
+      "flag": "N",
+      "date": "2026-11-18",
+      "bodySystem": "hematologico",
+      "organs": [
+        "body"
+      ],
+      "page": 1,
+      "educationId": "mchc"
+    },
+    {
+      "inequality": null,
+      "previousReadings": [],
+      "nonNumeric": false,
+      "finding": null,
+      "value": 13.1,
+      "unit": "%",
+      "id": "rdw",
+      "exam": "Amplitud de distribución eritrocitaria",
+      "valueText": "13,1",
+      "referenceRange": {
+        "low": 11.5,
+        "high": 14.5,
+        "text": "11,5 – 14,5 %"
+      },
+      "flag": "N",
+      "date": "2026-11-18",
+      "bodySystem": "hematologico",
+      "organs": [
+        "body"
+      ],
+      "page": 1,
+      "educationId": "rdw"
+    },
+    {
+      "inequality": null,
+      "previousReadings": [],
+      "nonNumeric": false,
+      "finding": null,
+      "value": 58,
+      "unit": "%",
+      "id": "neut",
+      "exam": "Neutrófilos",
+      "valueText": "58",
+      "referenceRange": {
+        "low": 40,
+        "high": 70,
+        "text": "40 – 70 %"
+      },
+      "flag": "N",
+      "date": "2026-11-18",
+      "bodySystem": "hematologico",
+      "organs": [
+        "body"
+      ],
+      "page": 1,
+      "educationId": "neut"
+    },
+    {
+      "inequality": null,
+      "previousReadings": [],
+      "nonNumeric": false,
+      "finding": null,
+      "value": 32,
+      "unit": "%",
+      "id": "lymph",
+      "exam": "Linfocitos",
+      "valueText": "32",
+      "referenceRange": {
+        "low": 20,
+        "high": 40,
+        "text": "20 – 40 %"
+      },
+      "flag": "N",
+      "date": "2026-11-18",
+      "bodySystem": "hematologico",
+      "organs": [
+        "body"
+      ],
+      "page": 1,
+      "educationId": "lymph"
+    },
+    {
+      "inequality": null,
+      "previousReadings": [],
+      "nonNumeric": false,
+      "finding": null,
+      "value": 7,
+      "unit": "%",
+      "id": "mono",
+      "exam": "Monocitos",
+      "valueText": "7",
+      "referenceRange": {
+        "low": 2,
+        "high": 8,
+        "text": "2 – 8 %"
+      },
+      "flag": "N",
+      "date": "2026-11-18",
+      "bodySystem": "hematologico",
+      "organs": [
+        "body"
+      ],
+      "page": 1,
+      "educationId": "mono"
+    },
+    {
+      "inequality": null,
+      "previousReadings": [],
+      "nonNumeric": false,
+      "finding": null,
+      "value": 2.4,
+      "unit": "%",
+      "id": "eos",
+      "exam": "Eosinófilos",
+      "valueText": "2,4",
+      "referenceRange": {
+        "low": 1,
+        "high": 4,
+        "text": "1 – 4 %"
+      },
+      "flag": "N",
+      "date": "2026-11-18",
+      "bodySystem": "hematologico",
+      "organs": [
+        "body"
+      ],
+      "page": 1,
+      "educationId": "eos"
+    },
+    {
+      "inequality": null,
+      "previousReadings": [],
+      "nonNumeric": false,
+      "finding": null,
+      "value": 0.6,
+      "unit": "%",
+      "id": "baso",
+      "exam": "Basófilos",
+      "valueText": "0,6",
+      "referenceRange": {
+        "low": 0,
+        "high": 1,
+        "text": "0 – 1 %"
+      },
+      "flag": "N",
+      "date": "2026-11-18",
+      "bodySystem": "hematologico",
+      "organs": [
+        "body"
+      ],
+      "page": 1,
+      "educationId": "baso"
+    },
+    {
+      "inequality": null,
+      "previousReadings": [
+        {
+          "date": "2025-11-20",
+          "value": 214,
+          "valueText": "214",
+          "unit": "mg/dL",
+          "flag": "H"
+        },
+        {
+          "date": "2026-05-14",
+          "value": 221,
+          "valueText": "221",
+          "unit": "mg/dL",
+          "flag": "H"
+        }
+      ],
+      "nonNumeric": false,
+      "finding": null,
+      "value": 228,
+      "unit": "mg/dL",
+      "id": "chol",
+      "exam": "Colesterol total",
+      "valueText": "228",
+      "referenceRange": {
+        "low": null,
+        "high": 200,
+        "text": "< 200 mg/dL"
+      },
+      "flag": "H",
+      "date": "2026-11-18",
+      "bodySystem": "cardiovascular",
+      "organs": [
+        "heart"
+      ],
+      "page": 2,
+      "educationId": "chol"
+    },
+    {
+      "inequality": null,
+      "previousReadings": [
+        {
+          "date": "2025-11-20",
+          "value": 148,
+          "valueText": "148",
+          "unit": "mg/dL",
+          "flag": "H"
+        },
+        {
+          "date": "2026-05-14",
+          "value": 155,
+          "valueText": "155",
+          "unit": "mg/dL",
+          "flag": "H"
+        }
+      ],
+      "nonNumeric": false,
+      "finding": null,
+      "value": 162,
+      "unit": "mg/dL",
+      "id": "ldl",
+      "exam": "Colesterol LDL",
+      "valueText": "162",
+      "referenceRange": {
+        "low": null,
+        "high": 100,
+        "text": "< 100 mg/dL"
+      },
+      "flag": "H",
+      "date": "2026-11-18",
+      "bodySystem": "cardiovascular",
+      "organs": [
+        "heart"
+      ],
+      "page": 2,
+      "educationId": "ldl"
+    },
+    {
+      "inequality": null,
+      "previousReadings": [
+        {
+          "date": "2026-05-14",
+          "value": 41,
+          "valueText": "41",
+          "unit": "mg/dL",
+          "flag": "N"
+        }
+      ],
+      "nonNumeric": false,
+      "finding": null,
+      "value": 38,
+      "unit": "mg/dL",
+      "id": "hdl",
+      "exam": "Colesterol HDL",
+      "valueText": "38",
+      "referenceRange": {
+        "low": 40,
+        "high": null,
+        "text": "> 40 mg/dL"
+      },
+      "flag": "L",
+      "date": "2026-11-18",
+      "bodySystem": "cardiovascular",
+      "organs": [
+        "heart"
+      ],
+      "page": 2,
+      "educationId": "hdl"
+    },
+    {
+      "inequality": null,
+      "previousReadings": [
+        {
+          "date": "2026-05-14",
+          "value": 172,
+          "valueText": "172",
+          "unit": "mg/dL",
+          "flag": "H"
+        }
+      ],
+      "nonNumeric": false,
+      "finding": null,
+      "value": 188,
+      "unit": "mg/dL",
+      "id": "tg",
+      "exam": "Triglicéridos",
+      "valueText": "188",
+      "referenceRange": {
+        "low": null,
+        "high": 150,
+        "text": "< 150 mg/dL"
+      },
+      "flag": "H",
+      "date": "2026-11-18",
+      "bodySystem": "cardiovascular",
+      "organs": [
+        "heart"
+      ],
+      "page": 2,
+      "educationId": "tg"
+    },
+    {
+      "inequality": null,
+      "previousReadings": [],
+      "nonNumeric": false,
+      "finding": null,
+      "value": 190,
+      "unit": "mg/dL",
+      "id": "nonhdl",
+      "exam": "Colesterol no-HDL",
+      "valueText": "190",
+      "referenceRange": {
+        "low": null,
+        "high": 130,
+        "text": "< 130 mg/dL"
+      },
+      "flag": "H",
+      "date": "2026-11-18",
+      "bodySystem": "cardiovascular",
+      "organs": [
+        "heart"
+      ],
+      "page": 2,
+      "educationId": "nonhdl"
+    },
+    {
+      "inequality": "<",
+      "previousReadings": [],
+      "nonNumeric": false,
+      "finding": null,
+      "value": 0.3,
+      "unit": "mg/L",
+      "id": "pcr",
+      "exam": "Proteína C reactiva ultrasensible",
+      "valueText": "< 0,3",
+      "referenceRange": {
+        "low": null,
+        "high": 1,
+        "text": "< 1,0 mg/L"
+      },
+      "flag": "N",
+      "date": "2026-11-18",
+      "bodySystem": "cardiovascular",
+      "organs": [
+        "heart",
+        "body"
+      ],
+      "page": 2,
+      "educationId": "pcr"
+    },
+    {
+      "inequality": null,
+      "previousReadings": [
+        {
+          "date": "2025-11-20",
+          "value": 96,
+          "valueText": "96",
+          "unit": "mg/dL",
+          "flag": "N"
+        },
+        {
+          "date": "2026-05-14",
+          "value": 99,
+          "valueText": "99",
+          "unit": "mg/dL",
+          "flag": "N"
+        }
+      ],
+      "nonNumeric": false,
+      "finding": null,
+      "value": 104,
+      "unit": "mg/dL",
+      "id": "glu",
+      "exam": "Glucosa en ayunas",
+      "valueText": "104",
+      "referenceRange": {
+        "low": 70,
+        "high": 99,
+        "text": "70 – 99 mg/dL"
+      },
+      "flag": "H",
+      "date": "2026-11-18",
+      "bodySystem": "metabolico",
+      "organs": [
+        "pancreas"
+      ],
+      "page": 2,
+      "educationId": "glu"
+    },
+    {
+      "inequality": null,
+      "previousReadings": [
+        {
+          "date": "2025-11-20",
+          "value": 5.6,
+          "valueText": "5,6",
+          "unit": "%",
+          "flag": "N"
+        },
+        {
+          "date": "2026-05-14",
+          "value": 5.8,
+          "valueText": "5,8",
+          "unit": "%",
+          "flag": "H"
+        }
+      ],
+      "nonNumeric": false,
+      "finding": null,
+      "value": 5.9,
+      "unit": "%",
+      "id": "a1c",
+      "exam": "Hemoglobina A1c",
+      "valueText": "5,9",
+      "referenceRange": {
+        "low": null,
+        "high": 5.7,
+        "text": "< 5,7 %"
+      },
+      "flag": "H",
+      "date": "2026-11-18",
+      "bodySystem": "metabolico",
+      "organs": [
+        "pancreas"
+      ],
+      "page": 2,
+      "educationId": "a1c"
+    },
+    {
+      "inequality": null,
+      "previousReadings": [],
+      "nonNumeric": false,
+      "finding": null,
+      "value": 28,
+      "unit": "U/L",
+      "id": "ast",
+      "exam": "AST (TGO)",
+      "valueText": "28",
+      "referenceRange": {
+        "low": 10,
+        "high": 40,
+        "text": "10 – 40 U/L"
+      },
+      "flag": "N",
+      "date": "2026-11-18",
+      "bodySystem": "hepatico",
+      "organs": [
+        "liver"
+      ],
+      "page": 2,
+      "educationId": "ast"
+    },
+    {
+      "inequality": null,
+      "previousReadings": [
+        {
+          "date": "2026-05-14",
+          "value": 48,
+          "valueText": "48",
+          "unit": "U/L",
+          "flag": "N"
+        }
+      ],
+      "nonNumeric": false,
+      "finding": null,
+      "value": 62,
+      "unit": "U/L",
+      "id": "alt",
+      "exam": "ALT (TGP)",
+      "valueText": "62",
+      "referenceRange": {
+        "low": 7,
+        "high": 56,
+        "text": "7 – 56 U/L"
+      },
+      "flag": "H",
+      "date": "2026-11-18",
+      "bodySystem": "hepatico",
+      "organs": [
+        "liver"
+      ],
+      "page": 2,
+      "educationId": "alt"
+    },
+    {
+      "inequality": null,
+      "previousReadings": [],
+      "nonNumeric": false,
+      "finding": null,
+      "value": 78,
+      "unit": "U/L",
+      "id": "alp",
+      "exam": "Fosfatasa alcalina",
+      "valueText": "78",
+      "referenceRange": {
+        "low": 44,
+        "high": 147,
+        "text": "44 – 147 U/L"
+      },
+      "flag": "N",
+      "date": "2026-11-18",
+      "bodySystem": "hepatico",
+      "organs": [
+        "liver"
+      ],
+      "page": 2,
+      "educationId": "alp"
+    },
+    {
+      "inequality": null,
+      "previousReadings": [],
+      "nonNumeric": false,
+      "finding": null,
+      "value": 41,
+      "unit": "U/L",
+      "id": "ggt",
+      "exam": "GGT",
+      "valueText": "41",
+      "referenceRange": {
+        "low": 9,
+        "high": 48,
+        "text": "9 – 48 U/L"
+      },
+      "flag": "N",
+      "date": "2026-11-18",
+      "bodySystem": "hepatico",
+      "organs": [
+        "liver"
+      ],
+      "page": 2,
+      "educationId": "ggt"
+    },
+    {
+      "inequality": null,
+      "previousReadings": [],
+      "nonNumeric": false,
+      "finding": null,
+      "value": 0.8,
+      "unit": "mg/dL",
+      "id": "bili",
+      "exam": "Bilirrubina total",
+      "valueText": "0,8",
+      "referenceRange": {
+        "low": 0.1,
+        "high": 1.2,
+        "text": "0,1 – 1,2 mg/dL"
+      },
+      "flag": "N",
+      "date": "2026-11-18",
+      "bodySystem": "hepatico",
+      "organs": [
+        "liver"
+      ],
+      "page": 2,
+      "educationId": "bili"
+    },
+    {
+      "inequality": null,
+      "previousReadings": [],
+      "nonNumeric": false,
+      "finding": null,
+      "value": 4.4,
+      "unit": "g/dL",
+      "id": "alb",
+      "exam": "Albúmina",
+      "valueText": "4,4",
+      "referenceRange": {
+        "low": 3.5,
+        "high": 5,
+        "text": "3,5 – 5,0 g/dL"
+      },
+      "flag": "N",
+      "date": "2026-11-18",
+      "bodySystem": "hepatico",
+      "organs": [
+        "liver"
+      ],
+      "page": 2,
+      "educationId": "alb"
+    },
+    {
+      "inequality": null,
+      "previousReadings": [
+        {
+          "date": "2026-05-14",
+          "value": 0.94,
+          "valueText": "0,94",
+          "unit": "mg/dL",
+          "flag": "N"
+        }
+      ],
+      "nonNumeric": false,
+      "finding": null,
+      "value": 0.98,
+      "unit": "mg/dL",
+      "id": "crea",
+      "exam": "Creatinina",
+      "valueText": "0,98",
+      "referenceRange": {
+        "low": 0.74,
+        "high": 1.35,
+        "text": "0,74 – 1,35 mg/dL"
+      },
+      "flag": "N",
+      "date": "2026-11-18",
+      "bodySystem": "renal",
+      "organs": [
+        "kidneys"
+      ],
+      "page": 3,
+      "educationId": "crea"
+    },
+    {
+      "inequality": null,
+      "previousReadings": [],
+      "nonNumeric": false,
+      "finding": null,
+      "value": 16,
+      "unit": "mg/dL",
+      "id": "bun",
+      "exam": "Nitrógeno ureico (BUN)",
+      "valueText": "16",
+      "referenceRange": {
+        "low": 7,
+        "high": 20,
+        "text": "7 – 20 mg/dL"
+      },
+      "flag": "N",
+      "date": "2026-11-18",
+      "bodySystem": "renal",
+      "organs": [
+        "kidneys"
+      ],
+      "page": 3,
+      "educationId": "bun"
+    },
+    {
+      "inequality": null,
+      "previousReadings": [],
+      "nonNumeric": false,
+      "finding": null,
+      "value": 92,
+      "unit": "mL/min/1,73 m²",
+      "id": "egfr",
+      "exam": "Tasa de filtración glomerular estimada",
+      "valueText": "92",
+      "referenceRange": {
+        "low": 60,
+        "high": null,
+        "text": "> 60 mL/min/1,73 m²"
+      },
+      "flag": "N",
+      "date": "2026-11-18",
+      "bodySystem": "renal",
+      "organs": [
+        "kidneys"
+      ],
+      "page": 3,
+      "educationId": "egfr"
+    },
+    {
+      "inequality": null,
+      "previousReadings": [],
+      "nonNumeric": false,
+      "finding": null,
+      "value": 6.1,
+      "unit": "mg/dL",
+      "id": "uric",
+      "exam": "Ácido úrico",
+      "valueText": "6,1",
+      "referenceRange": {
+        "low": 3.5,
+        "high": 7.2,
+        "text": "3,5 – 7,2 mg/dL"
+      },
+      "flag": "N",
+      "date": "2026-11-18",
+      "bodySystem": "renal",
+      "organs": [
+        "kidneys"
+      ],
+      "page": 3,
+      "educationId": "uric"
+    },
+    {
+      "inequality": null,
+      "previousReadings": [],
+      "nonNumeric": false,
+      "finding": null,
+      "value": 140,
+      "unit": "mmol/L",
+      "id": "na",
+      "exam": "Sodio",
+      "valueText": "140",
+      "referenceRange": {
+        "low": 136,
+        "high": 145,
+        "text": "136 – 145 mmol/L"
+      },
+      "flag": "N",
+      "date": "2026-11-18",
+      "bodySystem": "renal",
+      "organs": [
+        "kidneys"
+      ],
+      "page": 3,
+      "educationId": "na"
+    },
+    {
+      "inequality": null,
+      "previousReadings": [],
+      "nonNumeric": false,
+      "finding": null,
+      "value": 4.3,
+      "unit": "mmol/L",
+      "id": "k",
+      "exam": "Potasio",
+      "valueText": "4,3",
+      "referenceRange": {
+        "low": 3.5,
+        "high": 5.1,
+        "text": "3,5 – 5,1 mmol/L"
+      },
+      "flag": "N",
+      "date": "2026-11-18",
+      "bodySystem": "renal",
+      "organs": [
+        "kidneys"
+      ],
+      "page": 3,
+      "educationId": "k"
+    },
+    {
+      "inequality": null,
+      "previousReadings": [],
+      "nonNumeric": false,
+      "finding": null,
+      "value": 103,
+      "unit": "mmol/L",
+      "id": "cl",
+      "exam": "Cloro",
+      "valueText": "103",
+      "referenceRange": {
+        "low": 98,
+        "high": 107,
+        "text": "98 – 107 mmol/L"
+      },
+      "flag": "N",
+      "date": "2026-11-18",
+      "bodySystem": "renal",
+      "organs": [
+        "kidneys"
+      ],
+      "page": 3,
+      "educationId": "cl"
+    },
+    {
+      "inequality": null,
+      "previousReadings": [],
+      "nonNumeric": false,
+      "finding": null,
+      "value": 2.1,
+      "unit": "µUI/mL",
+      "id": "tsh",
+      "exam": "TSH",
+      "valueText": "2,1",
+      "referenceRange": {
+        "low": 0.4,
+        "high": 4.5,
+        "text": "0,40 – 4,50 µUI/mL"
+      },
+      "flag": "N",
+      "date": "2026-11-18",
+      "bodySystem": "endocrino",
+      "organs": [
+        "thyroid"
+      ],
+      "page": 3,
+      "educationId": "tsh"
+    },
+    {
+      "inequality": null,
+      "previousReadings": [],
+      "nonNumeric": false,
+      "finding": null,
+      "value": 1.2,
+      "unit": "ng/dL",
+      "id": "ft4",
+      "exam": "T4 libre",
+      "valueText": "1,2",
+      "referenceRange": {
+        "low": 0.8,
+        "high": 1.8,
+        "text": "0,80 – 1,80 ng/dL"
+      },
+      "flag": "N",
+      "date": "2026-11-18",
+      "bodySystem": "endocrino",
+      "organs": [
+        "thyroid"
+      ],
+      "page": 3,
+      "educationId": "ft4"
+    },
+    {
+      "inequality": null,
+      "previousReadings": [
+        {
+          "date": "2025-11-20",
+          "value": 18,
+          "valueText": "18",
+          "unit": "ng/mL",
+          "flag": "L"
+        },
+        {
+          "date": "2026-05-14",
+          "value": 20,
+          "valueText": "20",
+          "unit": "ng/mL",
+          "flag": "L"
+        }
+      ],
+      "nonNumeric": false,
+      "finding": null,
+      "value": 22,
+      "unit": "ng/mL",
+      "id": "vitd",
+      "exam": "Vitamina D (25-OH)",
+      "valueText": "22",
+      "referenceRange": {
+        "low": 30,
+        "high": 100,
+        "text": "30 – 100 ng/mL"
+      },
+      "flag": "L",
+      "date": "2026-11-18",
+      "bodySystem": "nutricional",
+      "organs": [
+        "body",
+        "intestine"
+      ],
+      "page": 3,
+      "educationId": "vitd"
+    },
+    {
+      "inequality": null,
+      "previousReadings": [],
+      "nonNumeric": false,
+      "finding": null,
+      "value": 410,
+      "unit": "pg/mL",
+      "id": "b12",
+      "exam": "Vitamina B12",
+      "valueText": "410",
+      "referenceRange": {
+        "low": 200,
+        "high": 900,
+        "text": "200 – 900 pg/mL"
+      },
+      "flag": "N",
+      "date": "2026-11-18",
+      "bodySystem": "nutricional",
+      "organs": [
+        "intestine",
+        "body"
+      ],
+      "page": 3,
+      "educationId": "b12"
+    },
+    {
+      "inequality": null,
+      "previousReadings": [],
+      "nonNumeric": false,
+      "finding": null,
+      "value": 86,
+      "unit": "ng/mL",
+      "id": "ferr",
+      "exam": "Ferritina",
+      "valueText": "86",
+      "referenceRange": {
+        "low": 30,
+        "high": 400,
+        "text": "30 – 400 ng/mL"
+      },
+      "flag": "N",
+      "date": "2026-11-18",
+      "bodySystem": "nutricional",
+      "organs": [
+        "body",
+        "liver"
+      ],
+      "page": 3,
+      "educationId": "ferr"
+    },
+    {
+      "inequality": null,
+      "previousReadings": [],
+      "nonNumeric": false,
+      "finding": null,
+      "value": 1.4,
+      "unit": "ng/mL",
+      "id": "psa",
+      "exam": "PSA total",
+      "valueText": "1,4",
+      "referenceRange": {
+        "low": null,
+        "high": 4,
+        "text": "< 4,0 ng/mL"
+      },
+      "flag": "N",
+      "date": "2026-11-18",
+      "bodySystem": "hormonal",
+      "organs": [
+        "prostate"
+      ],
+      "page": 3,
+      "educationId": "psa"
+    },
+    {
+      "inequality": null,
+      "previousReadings": [],
+      "nonNumeric": false,
+      "finding": null,
+      "value": 486,
+      "unit": "ng/dL",
+      "id": "testo",
+      "exam": "Testosterona total",
+      "valueText": "486",
+      "referenceRange": {
+        "low": 300,
+        "high": 1000,
+        "text": "300 – 1.000 ng/dL"
+      },
+      "flag": "N",
+      "date": "2026-11-18",
+      "bodySystem": "hormonal",
+      "organs": [
+        "prostate"
+      ],
+      "page": 3,
+      "educationId": "testo"
+    },
+    {
+      "inequality": null,
+      "previousReadings": [],
+      "nonNumeric": true,
+      "finding": "Amarillo",
+      "value": null,
+      "unit": "",
+      "id": "ucolor",
+      "exam": "Color de la orina",
+      "valueText": "Amarillo",
+      "referenceRange": {
+        "low": null,
+        "high": null,
+        "text": "Amarillo"
+      },
+      "flag": "N",
+      "date": "2026-11-18",
+      "bodySystem": "urinario",
+      "organs": [
+        "bladder",
+        "kidneys"
+      ],
+      "page": 4,
+      "educationId": "ucolor"
+    },
+    {
+      "inequality": null,
+      "previousReadings": [],
+      "nonNumeric": true,
+      "finding": "Ligeramente turbio",
+      "value": null,
+      "unit": "",
+      "id": "uasp",
+      "exam": "Aspecto de la orina",
+      "valueText": "Ligeramente turbio",
+      "referenceRange": {
+        "low": null,
+        "high": null,
+        "text": "Claro"
+      },
+      "flag": "A",
+      "date": "2026-11-18",
+      "bodySystem": "urinario",
+      "organs": [
+        "bladder"
+      ],
+      "page": 4,
+      "educationId": "uasp"
+    },
+    {
+      "inequality": null,
+      "previousReadings": [],
+      "nonNumeric": false,
+      "finding": null,
+      "value": 6,
+      "unit": "",
+      "id": "uph",
+      "exam": "pH urinario",
+      "valueText": "6,0",
+      "referenceRange": {
+        "low": 4.5,
+        "high": 8,
+        "text": "4,5 – 8,0"
+      },
+      "flag": "N",
+      "date": "2026-11-18",
+      "bodySystem": "urinario",
+      "organs": [
+        "bladder",
+        "kidneys"
+      ],
+      "page": 4,
+      "educationId": "uph"
+    },
+    {
+      "inequality": null,
+      "previousReadings": [],
+      "nonNumeric": false,
+      "finding": null,
+      "value": 1.018,
+      "unit": "",
+      "id": "usg",
+      "exam": "Densidad urinaria",
+      "valueText": "1,018",
+      "referenceRange": {
+        "low": 1.005,
+        "high": 1.03,
+        "text": "1,005 – 1,030"
+      },
+      "flag": "N",
+      "date": "2026-11-18",
+      "bodySystem": "urinario",
+      "organs": [
+        "kidneys",
+        "bladder"
+      ],
+      "page": 4,
+      "educationId": "usg"
+    },
+    {
+      "inequality": null,
+      "previousReadings": [],
+      "nonNumeric": true,
+      "finding": "Negativo",
+      "value": null,
+      "unit": "",
+      "id": "uprot",
+      "exam": "Proteínas en orina",
+      "valueText": "Negativo",
+      "referenceRange": {
+        "low": null,
+        "high": null,
+        "text": "Negativo"
+      },
+      "flag": "N",
+      "date": "2026-11-18",
+      "bodySystem": "urinario",
+      "organs": [
+        "kidneys"
+      ],
+      "page": 4,
+      "educationId": "uprot"
+    },
+    {
+      "inequality": null,
+      "previousReadings": [],
+      "nonNumeric": true,
+      "finding": "Negativo",
+      "value": null,
+      "unit": "",
+      "id": "uglu",
+      "exam": "Glucosa en orina",
+      "valueText": "Negativo",
+      "referenceRange": {
+        "low": null,
+        "high": null,
+        "text": "Negativo"
+      },
+      "flag": "N",
+      "date": "2026-11-18",
+      "bodySystem": "urinario",
+      "organs": [
+        "kidneys",
+        "pancreas"
+      ],
+      "page": 4,
+      "educationId": "uglu"
+    },
+    {
+      "inequality": null,
+      "previousReadings": [],
+      "nonNumeric": true,
+      "finding": "Negativo",
+      "value": null,
+      "unit": "",
+      "id": "uket",
+      "exam": "Cetonas en orina",
+      "valueText": "Negativo",
+      "referenceRange": {
+        "low": null,
+        "high": null,
+        "text": "Negativo"
+      },
+      "flag": "N",
+      "date": "2026-11-18",
+      "bodySystem": "urinario",
+      "organs": [
+        "bladder"
+      ],
+      "page": 4,
+      "educationId": "uket"
+    },
+    {
+      "inequality": null,
+      "previousReadings": [],
+      "nonNumeric": true,
+      "finding": "Negativo",
+      "value": null,
+      "unit": "",
+      "id": "ubld",
+      "exam": "Sangre en orina",
+      "valueText": "Negativo",
+      "referenceRange": {
+        "low": null,
+        "high": null,
+        "text": "Negativo"
+      },
+      "flag": "N",
+      "date": "2026-11-18",
+      "bodySystem": "urinario",
+      "organs": [
+        "bladder",
+        "kidneys"
+      ],
+      "page": 4,
+      "educationId": "ubld"
+    },
+    {
+      "inequality": null,
+      "previousReadings": [],
+      "nonNumeric": true,
+      "finding": "Trazas",
+      "value": null,
+      "unit": "",
+      "id": "uleu",
+      "exam": "Leucocitos en orina",
+      "valueText": "Trazas",
+      "referenceRange": {
+        "low": null,
+        "high": null,
+        "text": "Negativo"
+      },
+      "flag": "U",
+      "date": "2026-11-18",
+      "bodySystem": "urinario",
+      "organs": [
+        "bladder"
+      ],
+      "page": 4,
+      "educationId": "uleu"
+    },
+    {
+      "inequality": null,
+      "previousReadings": [],
+      "nonNumeric": true,
+      "finding": "Negativo",
+      "value": null,
+      "unit": "",
+      "id": "unit",
+      "exam": "Nitritos en orina",
+      "valueText": "Negativo",
+      "referenceRange": {
+        "low": null,
+        "high": null,
+        "text": "Negativo"
+      },
+      "flag": "N",
+      "date": "2026-11-18",
+      "bodySystem": "urinario",
+      "organs": [
+        "bladder"
+      ],
+      "page": 4,
+      "educationId": "unit"
+    },
+    {
+      "inequality": null,
+      "previousReadings": [],
+      "nonNumeric": true,
+      "finding": "Normal",
+      "value": null,
+      "unit": "",
+      "id": "urob",
+      "exam": "Urobilinógeno",
+      "valueText": "Normal",
+      "referenceRange": {
+        "low": null,
+        "high": null,
+        "text": "Normal"
+      },
+      "flag": "N",
+      "date": "2026-11-18",
+      "bodySystem": "urinario",
+      "organs": [
+        "liver",
+        "bladder"
+      ],
+      "page": 4,
+      "educationId": "urob"
+    }
+  ]
+}
