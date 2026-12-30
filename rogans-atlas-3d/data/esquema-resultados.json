@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "kind": "atlas-resultados",
+  "description": "Formato para alimentar el visor desde la historia clínica o un JSON local. El archivo no se envía a ningún servidor.",
+  "required": [
+    "schemaVersion",
+    "results"
+  ],
+  "resultFields": [
+    "id",
+    "exam",
+    "value",
+    "valueText",
+    "inequality",
+    "unit",
+    "referenceRange",
+    "flag",
+    "date",
+    "previousReadings",
+    "bodySystem",
+    "organs",
+    "page",
+    "nonNumeric",
+    "finding"
+  ]
+}
